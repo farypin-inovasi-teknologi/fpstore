@@ -12,7 +12,7 @@ const OFFICIAL_INVKWT_COMPANY = {
     alamat: "Jl. Padang Lama, Bano Rejo, Kec. Sumay, Kab. Tebo, Jambi",
     hpWa: "085219901909",
     kotaTtd: "Tebo",
-    website: "www.farypinstore.my.id"
+    website: "farypinstore.my.id"
 };
 
 const SIGNER_OPTIONS = {
@@ -1716,7 +1716,7 @@ function lihatDetailInvKwt(id) {
 function getInvKwtOfficialBranding(logoSrcOverride) {
     const origin = (typeof window !== "undefined" && window.location && window.location.origin)
         ? window.location.origin
-        : "https://www.farypinstore.my.id";
+        : "https://farypinstore.my.id";
     return {
         nama: OFFICIAL_INVKWT_COMPANY.nama,
         tagline: OFFICIAL_INVKWT_COMPANY.bidangUsaha,
