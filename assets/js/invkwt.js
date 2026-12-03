@@ -423,12 +423,146 @@ function submitSignatureSettings(e) {
 // ------------------------------------------------------------
 // 4. LOAD & RENDER TABEL UTAMA INVOICE & KWITANSI
 // ------------------------------------------------------------
+function parseInvKwtDateTimestamp(dateStr) {
+    const s = String(dateStr || "").trim();
+    if (!s) return 0;
+
+    // Format ISO: YYYY-MM-DD (opsional jam HH:mm)
+    const iso = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/);
+    if (iso) {
+        return Date.UTC(
+            parseInt(iso[1], 10),
+            parseInt(iso[2], 10) - 1,
+            parseInt(iso[3], 10),
+            parseInt(iso[4] || "0", 10),
+            parseInt(iso[5] || "0", 10)
+        );
+    }
+
+    // Format Indonesia: DD/MM/YYYY atau DD-MM-YYYY (opsional jam HH:mm)
+    const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+    if (dmy) {
+        return Date.UTC(
+            parseInt(dmy[3], 10),
+            parseInt(dmy[2], 10) - 1,
+            parseInt(dmy[1], 10),
+            parseInt(dmy[4] || "0", 10),
+            parseInt(dmy[5] || "0", 10)
+        );
+    }
+
+    const parsed = Date.parse(s);
+    return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function sortInvKwtByPaymentDesc(records) {
+    return (Array.isArray(records) ? records.slice() : []).sort((a, b) => {
+        const payA = parseInvKwtDateTimestamp(a && a.tglPelunasan) || parseInvKwtDateTimestamp(a && a.tglPemesanan);
+        const payB = parseInvKwtDateTimestamp(b && b.tglPelunasan) || parseInvKwtDateTimestamp(b && b.tglPemesanan);
+        if (payB !== payA) return payB - payA;
+
+        const ordA = parseInvKwtDateTimestamp(a && a.tglPemesanan);
+        const ordB = parseInvKwtDateTimestamp(b && b.tglPemesanan);
+        if (ordB !== ordA) return ordB - ordA;
+
+        const crA = parseInvKwtDateTimestamp(a && a.dibuatPada);
+        const crB = parseInvKwtDateTimestamp(b && b.dibuatPada);
+        if (crB !== crA) return crB - crA;
+
+        return String((b && (b.noKwitansi || b.noInvoice || b.id)) || "")
+            .localeCompare(String((a && (a.noKwitansi || a.noInvoice || a.id)) || ""), undefined, { numeric: true });
+    });
+}
+
+function onFilterInvKwtChanged() {
+    AppState.invKwtPage = 1;
+    renderTableInvKwt();
+}
+
+function changeInvKwtPageSize(sizeVal) {
+    const allowed = new Set(["10", "20", "50", "100", "all"]);
+    const normalized = allowed.has(String(sizeVal)) ? String(sizeVal) : "10";
+    AppState.invKwtPageSize = normalized;
+    AppState.invKwtPage = 1;
+    const sel = document.getElementById("invkwt-page-size");
+    if (sel && sel.value !== normalized) sel.value = normalized;
+    renderTableInvKwt();
+}
+
+function goToInvKwtPage(pageNum) {
+    const num = parseInt(pageNum, 10);
+    AppState.invKwtPage = Number.isFinite(num) && num >= 1 ? num : 1;
+    renderTableInvKwt();
+}
+
+function buildInvKwtPaginationRange(currentPage, totalPages) {
+    if (totalPages <= 7) {
+        return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    const pages = [1];
+    const start = Math.max(2, currentPage - 1);
+    const end = Math.min(totalPages - 1, currentPage + 1);
+    if (start > 2) pages.push("...");
+    for (let p = start; p <= end; p++) pages.push(p);
+    if (end < totalPages - 1) pages.push("...");
+    pages.push(totalPages);
+    return pages;
+}
+
+function renderInvKwtPaginationControls(totalCount, startIdx, endIdx, currentPage, totalPages, isShowAll) {
+    const infoEl = document.getElementById("invkwt-pagination-info");
+    const navEl = document.getElementById("invkwt-pagination-nav");
+
+    if (infoEl) {
+        if (totalCount === 0) {
+            infoEl.textContent = "0 data ditampilkan.";
+        } else if (isShowAll) {
+            infoEl.textContent = `Menampilkan semua ${totalCount} data (Tanggal bayar terbaru di atas)`;
+        } else {
+            infoEl.textContent = `Menampilkan ${startIdx + 1}–${endIdx} dari ${totalCount} data (Hal ${currentPage}/${totalPages} • Terbaru di atas)`;
+        }
+    }
+
+    if (!navEl) return;
+    if (totalCount === 0 || isShowAll) {
+        navEl.innerHTML = "";
+        return;
+    }
+
+    const pages = buildInvKwtPaginationRange(currentPage, totalPages);
+    let html = `
+        <li class="page-item ${currentPage <= 1 ? "disabled" : ""}">
+            <button type="button" class="page-link" ${currentPage <= 1 ? "disabled" : `onclick="goToInvKwtPage(${currentPage - 1})"`}>&laquo; Prev</button>
+        </li>`;
+
+    pages.forEach(p => {
+        if (p === "...") {
+            html += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+        } else {
+            html += `
+                <li class="page-item ${p === currentPage ? "active" : ""}">
+                    <button type="button" class="page-link" onclick="goToInvKwtPage(${p})">${p}</button>
+                </li>`;
+        }
+    });
+
+    html += `
+        <li class="page-item ${currentPage >= totalPages ? "disabled" : ""}">
+            <button type="button" class="page-link" ${currentPage >= totalPages ? "disabled" : `onclick="goToInvKwtPage(${currentPage + 1})"`}>Next &raquo;</button>
+        </li>`;
+
+    navEl.innerHTML = html;
+}
+
 function loadAdminInvKwt() {
     if (!isAdminLoggedIn()) return;
     const tbody = document.getElementById("table-invkwt-body");
+    const tfoot = document.getElementById("table-invkwt-foot");
     if (!tbody) return;
 
     tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> Memuat data Invoice &amp; Kwitansi...</td></tr>`;
+    if (tfoot) tfoot.innerHTML = "";
+    renderInvKwtPaginationControls(0, 0, 0, 1, 1, false);
 
     ensureOfficialLogoBase64();
     loadSignatureSettingsFromServer();
@@ -454,7 +588,7 @@ function getFilteredInvKwt() {
     const kw = ((document.getElementById("search-invkwt-input") || {}).value || "").trim().toLowerCase();
     const statusFilter = ((document.getElementById("filter-invkwt-status") || {}).value) || "Semua";
 
-    return AppState.dbInvKwt.filter(rec => {
+    const filtered = (Array.isArray(AppState.dbInvKwt) ? AppState.dbInvKwt : []).filter(rec => {
         const isLunas = Boolean(rec.tglPelunasan);
         if (statusFilter === "Lunas" && !isLunas) return false;
         if (statusFilter === "Belum" && isLunas) return false;
@@ -471,24 +605,45 @@ function getFilteredInvKwt() {
             (Array.isArray(rec.items) && rec.items.some(it => String(it.detailBarang || "").toLowerCase().includes(kw)))
         );
     });
+
+    return sortInvKwtByPaymentDesc(filtered);
 }
 
 function renderTableInvKwt() {
     const tbody = document.getElementById("table-invkwt-body");
+    const tfoot = document.getElementById("table-invkwt-foot");
     if (!tbody) return;
 
     const list = getFilteredInvKwt();
     if (list.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">Belum ada data Invoice &amp; Kwitansi. Klik tombol <b>+ Tambah Invoice &amp; Kwt</b> untuk membuat baru.</td></tr>`;
+        if (tfoot) tfoot.innerHTML = "";
+        renderInvKwtPaginationControls(0, 0, 0, 1, 1, false);
         return;
     }
 
-    let sumAll = 0;
-    let rowsHtml = list
+    const sizeSel = document.getElementById("invkwt-page-size");
+    const rawPageSize = (sizeSel && sizeSel.value) ? String(sizeSel.value) : String(AppState.invKwtPageSize || "10");
+    AppState.invKwtPageSize = rawPageSize;
+
+    const isShowAll = rawPageSize === "all";
+    const sizeNum = isShowAll ? list.length : Math.max(1, parseInt(rawPageSize, 10) || 10);
+    const totalPages = isShowAll ? 1 : Math.max(1, Math.ceil(list.length / sizeNum));
+    const currentPage = isShowAll ? 1 : Math.max(1, Math.min(totalPages, parseInt(AppState.invKwtPage, 10) || 1));
+    AppState.invKwtPage = currentPage;
+
+    const startIdx = isShowAll ? 0 : (currentPage - 1) * sizeNum;
+    const endIdx = isShowAll ? list.length : Math.min(list.length, startIdx + sizeNum);
+    const pageRows = list.slice(startIdx, endIdx);
+
+    const sumAll = list.reduce((acc, rec) => acc + parseNumberSafe(rec.grandTotal), 0);
+    let sumPage = 0;
+
+    let rowsHtml = pageRows
         .map(rec => {
             const isLunas = Boolean(rec.tglPelunasan);
             const signer = getSignerInfo(rec.penandaTangan);
-            sumAll += parseNumberSafe(rec.grandTotal);
+            sumPage += parseNumberSafe(rec.grandTotal);
             const itemsSummary = Array.isArray(rec.items) && rec.items.length
                 ? rec.items.map(it => {
                     const parts = resolveInvKwtItemParts(it);
@@ -548,14 +703,27 @@ function renderTableInvKwt() {
         })
         .join("");
 
-    rowsHtml += `
+    const subPageNote = (!isShowAll && totalPages > 1)
+        ? `<div class="small fw-normal text-secondary">Subtotal halaman ${currentPage}: ${formatRupiah(sumPage)}</div>`
+        : "";
+    const totalFooterHtml = `
         <tr class="table-warning fw-bold">
-            <td colspan="4" class="text-end py-2">TOTAL NILAI TRANSAKSI:</td>
-            <td class="text-danger text-nowrap py-2">${formatRupiah(sumAll)}</td>
+            <td colspan="4" class="text-end py-2">
+                TOTAL NILAI TRANSAKSI (${list.length} Data):
+                ${subPageNote}
+            </td>
+            <td class="text-danger text-nowrap py-2 fs-6">${formatRupiah(sumAll)}</td>
             <td></td>
         </tr>`;
 
-    tbody.innerHTML = rowsHtml;
+    if (tfoot) {
+        tbody.innerHTML = rowsHtml;
+        tfoot.innerHTML = totalFooterHtml;
+    } else {
+        tbody.innerHTML = rowsHtml + totalFooterHtml;
+    }
+
+    renderInvKwtPaginationControls(list.length, startIdx, endIdx, currentPage, totalPages, isShowAll);
 }
 
 // ------------------------------------------------------------
@@ -2525,7 +2693,32 @@ async function unduhDokumenInvKwtPDF() {
 // ------------------------------------------------------------
 // 9. KIRIM DOKUMEN VIA WHATSAPP (LINK PDF / FILE PDF) & EMAIL (PDF LAMPIRAN)
 // ------------------------------------------------------------
+const ALL_INVKWT_DOC_SPECS = [
+    { type: "invoice", label: "Invoice / Faktur" },
+    { type: "kwitansi", label: "Kwitansi Pembayaran" },
+    { type: "kwitansi_v2", label: "Kwitansi v2 (3 TTD)" }
+];
+
+function resolveSendDocSpecsInvKwt(docType) {
+    if (docType === "all_3") return ALL_INVKWT_DOC_SPECS.slice();
+    const matched = ALL_INVKWT_DOC_SPECS.find(s => s.type === docType);
+    return matched ? [matched] : [ALL_INVKWT_DOC_SPECS[0]];
+}
+
 function getDocTypeMetaInvKwt(rec, docType) {
+    if (docType === "all_3") {
+        const tglPesan = formatTanggalIndoIso(rec.tglPemesanan);
+        const tglLunas = rec.tglPelunasan ? formatTanggalIndoIso(rec.tglPelunasan) : "";
+        return {
+            isKwt: Boolean(tglLunas),
+            isV2: false,
+            isAll3: true,
+            docLabel: "Paket Lengkap (Invoice, Kwitansi & Kwitansi v2)",
+            docNo: `${rec.noInvoice} & ${rec.noKwitansi}`,
+            tanggalTxt: tglLunas ? `${tglPesan} / Lunas ${tglLunas}` : tglPesan,
+            statusTxt: tglLunas ? `LUNAS (${tglLunas})` : "Belum Pelunasan"
+        };
+    }
     const isKwt = docType === "kwitansi" || docType === "kwitansi_v2";
     const isV2 = docType === "kwitansi_v2";
     const docLabel = isV2 ? "Kwitansi Pembayaran (Resmi)" : (isKwt ? "Kwitansi Pembayaran" : "Invoice / Faktur");
@@ -2536,10 +2729,24 @@ function getDocTypeMetaInvKwt(rec, docType) {
     const statusTxt = rec.tglPelunasan
         ? `LUNAS (${formatTanggalIndoIso(rec.tglPelunasan)})`
         : "Belum Pelunasan";
-    return { isKwt, isV2, docLabel, docNo, tanggalTxt, statusTxt };
+    return { isKwt, isV2, isAll3: false, docLabel, docNo, tanggalTxt, statusTxt };
 }
 
-function buildInvKwtWhatsAppMessage(rec, docType, pdfLinkUrl = "") {
+function formatPdfLinksBlockWa(pdfLinkOrList) {
+    if (Array.isArray(pdfLinkOrList) && pdfLinkOrList.length > 0) {
+        const rows = ["", `📄 *Lampiran Dokumen PDF Resmi (${pdfLinkOrList.length} File Terpisah):*`];
+        pdfLinkOrList.forEach((f, idx) => {
+            rows.push(`${idx + 1}. *${f.label || f.fileName || "Dokumen"}:*`, f.viewUrl);
+        });
+        return rows;
+    }
+    if (typeof pdfLinkOrList === "string" && pdfLinkOrList.trim()) {
+        return ["", "📄 *Download / Lihat Dokumen PDF Resmi:*", pdfLinkOrList.trim()];
+    }
+    return [];
+}
+
+function buildInvKwtWhatsAppMessage(rec, docType, pdfLinkOrList = "") {
     const meta = getDocTypeMetaInvKwt(rec, docType);
     const signer = getSignerInfo(rec.penandaTangan);
     const summary = computeInvKwtSummary(rec.items, rec.grandTotal);
@@ -2549,8 +2756,12 @@ function buildInvKwtWhatsAppMessage(rec, docType, pdfLinkUrl = "") {
     const lines = [
         `Yth. Bpk/Ibu *${rec.namaPembeli}*${rec.instansi ? ` (${rec.instansi})` : ""},`,
         "",
-        `Berikut kami kirimkan *${meta.docLabel}* dari *${OFFICIAL_INVKWT_COMPANY.nama}*:`,
-        `• No. Dokumen: *${meta.docNo}*`,
+        meta.isAll3
+            ? `Berikut kami kirimkan sekaligus *3 Dokumen Resmi (Invoice/Faktur, Kwitansi v1 & Kwitansi v2)* dari *${OFFICIAL_INVKWT_COMPANY.nama}*:`
+            : `Berikut kami kirimkan *${meta.docLabel}* dari *${OFFICIAL_INVKWT_COMPANY.nama}*:`,
+        ...(meta.isAll3
+            ? [`• No. Invoice: *${rec.noInvoice}*`, `• No. Kwitansi: *${rec.noKwitansi}*`]
+            : [`• No. Dokumen: *${meta.docNo}*`]),
         `• Tanggal: ${meta.tanggalTxt}`,
         `• Status: *${meta.statusTxt}*`,
         "",
@@ -2580,8 +2791,9 @@ function buildInvKwtWhatsAppMessage(rec, docType, pdfLinkUrl = "") {
         `_Terbilang: # ${terbilang} #_`
     );
 
-    if (pdfLinkUrl) {
-        lines.push("", "📄 *Download / Lihat Dokumen PDF Resmi:*", pdfLinkUrl);
+    const linkLines = formatPdfLinksBlockWa(pdfLinkOrList);
+    if (linkLines.length) {
+        lines.push(...linkLines);
     }
 
     lines.push(
@@ -2617,18 +2829,24 @@ function refreshSendInvKwtContent() {
     const rec = AppState.dbInvKwt.find(x => String(x.id) === String(id));
     if (!rec) return;
 
-    const docType = ((document.getElementById("send-ik-doctype") || {}).value) || "invoice";
+    const docType = ((document.getElementById("send-ik-doctype") || {}).value) || "all_3";
     const meta = getDocTypeMetaInvKwt(rec, docType);
 
     const waTextEl = document.getElementById("send-ik-wa-text");
     if (waTextEl) waTextEl.value = buildInvKwtWhatsAppMessage(rec, docType);
 
     const subjEl = document.getElementById("send-ik-subject");
-    if (subjEl) subjEl.value = `${meta.docLabel} ${meta.docNo} — ${OFFICIAL_INVKWT_COMPANY.nama}`;
+    if (subjEl) {
+        subjEl.value = docType === "all_3"
+            ? `Dokumen Lengkap Invoice (${rec.noInvoice}) & Kwitansi (${rec.noKwitansi}) — ${OFFICIAL_INVKWT_COMPANY.nama}`
+            : `${meta.docLabel} ${meta.docNo} — ${OFFICIAL_INVKWT_COMPANY.nama}`;
+    }
 
     const noteEl = document.getElementById("send-ik-email-note");
     if (noteEl) {
-        noteEl.value = `Bersama email ini kami kirimkan ${meta.docLabel} nomor ${meta.docNo} atas transaksi Anda bersama ${OFFICIAL_INVKWT_COMPANY.nama}. Dokumen resmi terlampir dalam format PDF.`;
+        noteEl.value = docType === "all_3"
+            ? `Bersama email ini kami kirimkan sekaligus 3 dokumen resmi terpisah (Invoice/Faktur ${rec.noInvoice}, Kwitansi Pembayaran ${rec.noKwitansi}, dan Kwitansi v2 dengan 3 Tanda Tangan) atas transaksi Anda bersama ${OFFICIAL_INVKWT_COMPANY.nama}. Ketiga dokumen terlampir dalam format PDF.`
+            : `Bersama email ini kami kirimkan ${meta.docLabel} nomor ${meta.docNo} atas transaksi Anda bersama ${OFFICIAL_INVKWT_COMPANY.nama}. Dokumen resmi terlampir dalam format PDF.`;
     }
 }
 
@@ -2639,9 +2857,9 @@ function openModalKirimInvKwt(id, defaultChannel = "email", defaultDocType = "")
     const idEl = document.getElementById("send-ik-id");
     if (idEl) idEl.value = rec.id;
 
-    const resolvedDocType = (defaultDocType === "invoice" || defaultDocType === "kwitansi" || defaultDocType === "kwitansi_v2")
+    const resolvedDocType = (defaultDocType === "all_3" || defaultDocType === "invoice" || defaultDocType === "kwitansi" || defaultDocType === "kwitansi_v2")
         ? defaultDocType
-        : (rec.tglPelunasan ? "kwitansi" : "invoice");
+        : "all_3";
 
     const dtSel = document.getElementById("send-ik-doctype");
     if (dtSel) dtSel.value = resolvedDocType;
@@ -2676,7 +2894,7 @@ function openModalKirimInvKwt(id, defaultChannel = "email", defaultDocType = "")
 
 function kirimPratinjauDokumenKe(channel) {
     if (!AppState.currentDocPreview || !AppState.currentDocPreview.id) return;
-    openModalKirimInvKwt(AppState.currentDocPreview.id, channel, AppState.currentDocPreview.type || "invoice");
+    openModalKirimInvKwt(AppState.currentDocPreview.id, channel, "all_3");
 }
 
 function openWaUrlWithPopupFallback(preOpenedWin, waUrl, labelTitle) {
@@ -2705,6 +2923,25 @@ function openWaUrlWithPopupFallback(preOpenedWin, waUrl, labelTitle) {
     }
 }
 
+async function generateInvKwtPdfBatch(rec, docType) {
+    const specs = resolveSendDocSpecsInvKwt(docType);
+    const results = [];
+    for (let i = 0; i < specs.length; i++) {
+        const sp = specs[i];
+        const pdfRes = await generateInvKwtPdfObject(rec, sp.type);
+        if (!pdfRes) {
+            throw new Error("Library pembuat PDF (jsPDF) belum termuat. Silakan muat ulang halaman.");
+        }
+        results.push({
+            docType: sp.type,
+            label: sp.label,
+            doc: pdfRes.doc,
+            fileName: pdfRes.fileName
+        });
+    }
+    return results;
+}
+
 async function submitKirimInvKwtWA() {
     const id = (document.getElementById("send-ik-id") || {}).value;
     const rec = AppState.dbInvKwt.find(x => String(x.id) === String(id));
@@ -2717,7 +2954,7 @@ async function submitKirimInvKwtWA() {
         return;
     }
 
-    const docType = ((document.getElementById("send-ik-doctype") || {}).value) || "invoice";
+    const docType = ((document.getElementById("send-ik-doctype") || {}).value) || "all_3";
     const mode = ((document.getElementById("send-ik-wa-mode") || {}).value) || "link_drive";
     const customMsg = ((document.getElementById("send-ik-wa-text") || {}).value || "").trim() || buildInvKwtWhatsAppMessage(rec, docType);
 
@@ -2733,7 +2970,7 @@ async function submitKirimInvKwtWA() {
         pendingWin = window.open("", "_blank");
         if (pendingWin && pendingWin.document) {
             try {
-                pendingWin.document.write("<p style='font-family:Arial,sans-serif;padding:24px;'>Sedang menyiapkan PDF &amp; link unduhan resmi, harap tunggu sebentar...</p>");
+                pendingWin.document.write("<p style='font-family:Arial,sans-serif;padding:24px;'>Sedang menyiapkan file PDF &amp; link unduhan resmi, harap tunggu sebentar...</p>");
             } catch (e) {
                 // Abaikan cross-origin issue bila ada
             }
@@ -2742,64 +2979,100 @@ async function submitKirimInvKwtWA() {
 
     const loadBtn = mulaiLoadingBtn("btnSendInvKwtWA", `<i class="fa-brands fa-whatsapp me-1"></i> Buka WhatsApp &amp; Kirim ke Pembeli`);
     try {
-        const pdfRes = await generateInvKwtPdfObject(rec, docType);
-        if (!pdfRes) {
-            throw new Error("Library pembuat PDF (jsPDF) belum termuat. Silakan muat ulang halaman.");
-        }
+        const pdfBatch = await generateInvKwtPdfBatch(rec, docType);
 
         if (mode === "link_drive") {
-            const dataUri = pdfRes.doc.output("datauristring");
-            const upRes = await gasAPI_POST({
-                action: "uploadInvKwtPdfToDrive",
-                auth: AppState.currentUser,
-                pdfData: {
-                    pdfBase64: dataUri,
-                    fileName: pdfRes.fileName
-                }
-            });
-            stopLoadingBtn(loadBtn);
+            let linkLines = [];
+            if (pdfBatch.length === 1) {
+                const upRes = await gasAPI_POST({
+                    action: "uploadInvKwtPdfToDrive",
+                    auth: AppState.currentUser,
+                    pdfData: {
+                        pdfBase64: pdfBatch[0].doc.output("datauristring"),
+                        fileName: pdfBatch[0].fileName
+                    }
+                });
+                stopLoadingBtn(loadBtn);
 
-            if (!upRes || upRes.status !== "success" || !upRes.viewUrl) {
-                if (pendingWin && !pendingWin.closed) pendingWin.close();
-                Swal.fire("Gagal Upload PDF", (upRes && upRes.message) || "Gagal membuat link PDF di Google Drive.", "error");
-                return;
+                if (!upRes || upRes.status !== "success" || !upRes.viewUrl) {
+                    if (pendingWin && !pendingWin.closed) pendingWin.close();
+                    Swal.fire("Gagal Upload PDF", (upRes && upRes.message) || "Gagal membuat link PDF di Google Drive.", "error");
+                    return;
+                }
+                linkLines = formatPdfLinksBlockWa(upRes.viewUrl);
+            } else {
+                const upBatch = await gasAPI_POST({
+                    action: "uploadInvKwtPdfBatchToDrive",
+                    auth: AppState.currentUser,
+                    batchData: {
+                        files: pdfBatch.map(p => ({
+                            docType: p.docType,
+                            label: p.label,
+                            pdfBase64: p.doc.output("datauristring"),
+                            fileName: p.fileName
+                        }))
+                    }
+                });
+                stopLoadingBtn(loadBtn);
+
+                if (!upBatch || upBatch.status !== "success" || !Array.isArray(upBatch.files) || upBatch.files.length === 0) {
+                    if (pendingWin && !pendingWin.closed) pendingWin.close();
+                    Swal.fire("Gagal Upload PDF", (upBatch && upBatch.message) || "Gagal membuat link 3 file PDF di Google Drive.", "error");
+                    return;
+                }
+                linkLines = formatPdfLinksBlockWa(upBatch.files);
             }
 
-            const finalMsg = `${customMsg}\n\n📄 *Link Dokumen PDF Resmi:*\n${upRes.viewUrl}`;
+            const finalMsg = `${customMsg}\n${linkLines.join("\n")}`;
             const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(finalMsg)}`;
-            openWaUrlWithPopupFallback(pendingWin, waUrl, "Link PDF Berhasil Dibuat!");
+            openWaUrlWithPopupFallback(
+                pendingWin,
+                waUrl,
+                pdfBatch.length > 1 ? `${pdfBatch.length} Link PDF Berhasil Dibuat!` : "Link PDF Berhasil Dibuat!"
+            );
             return;
         }
 
-        // Mode file_direct: Bagikan file PDF (Share API HP jika ada), atau unduh PDF + buka chat WA pembeli
-        const pdfArrayBuf = pdfRes.doc.output("arraybuffer");
-        const pdfBlob = new Blob([pdfArrayBuf], { type: "application/pdf" });
-        const pdfFile = typeof File !== "undefined" ? new File([pdfBlob], pdfRes.fileName, { type: "application/pdf" }) : null;
+        // Mode file_direct: Bagikan semua file PDF via Web Share API (HP), atau unduh semua file + buka 1 chat WA
+        const pdfFiles = [];
+        if (typeof File !== "undefined") {
+            pdfBatch.forEach(p => {
+                const buf = p.doc.output("arraybuffer");
+                const blob = new Blob([buf], { type: "application/pdf" });
+                pdfFiles.push(new File([blob], p.fileName, { type: "application/pdf" }));
+            });
+        }
 
-        if (pdfFile && typeof navigator !== "undefined" && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+        if (pdfFiles.length > 0 && typeof navigator !== "undefined" && navigator.canShare && navigator.canShare({ files: pdfFiles })) {
             stopLoadingBtn(loadBtn);
             try {
                 await navigator.share({
-                    files: [pdfFile],
-                    title: pdfRes.fileName,
+                    files: pdfFiles,
+                    title: pdfBatch.length > 1 ? `3 Dokumen Resmi ${rec.noKwitansi}` : pdfFiles[0].name,
                     text: customMsg
                 });
                 return;
             } catch (shareErr) {
                 if (shareErr && shareErr.name === "AbortError") return;
-                // Jika ditolak/tidak didukung penuh, lanjut fallback unduh PDF + buka wa.me
+                // Fallback ke unduh PDF + buka chat wa.me
             }
         }
 
-        pdfRes.doc.save(pdfRes.fileName);
+        for (let i = 0; i < pdfBatch.length; i++) {
+            pdfBatch[i].doc.save(pdfBatch[i].fileName);
+            if (i < pdfBatch.length - 1) {
+                await new Promise(resolve => setTimeout(resolve, 220));
+            }
+        }
         stopLoadingBtn(loadBtn);
 
+        const downloadedNames = pdfBatch.map(p => `<b>${escapeHtml(p.fileName)}</b>`).join(", ");
         const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(customMsg)}`;
         const opened = typeof window.open === "function" ? window.open(waUrl, "_blank", "noopener,noreferrer") : null;
         Swal.fire({
             icon: "info",
-            title: "PDF Diunduh & Chat WA Dibuka",
-            html: `<p class="small mb-2">File <b>${escapeHtml(pdfRes.fileName)}</b> sudah terunduh ke perangkat Anda. Tinggal tarik/lampirkan file tersebut ke chat WhatsApp pembeli yang terbuka.</p>` +
+            title: `${pdfBatch.length} File PDF Diunduh & Chat WA Dibuka`,
+            html: `<p class="small mb-2">File ${downloadedNames} sudah terunduh ke perangkat Anda. Tinggal tarik/lampirkan sekaligus ke chat WhatsApp pembeli yang terbuka.</p>` +
                   (!opened ? `<a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm fw-bold"><i class="fa-brands fa-whatsapp me-1"></i> Buka Chat WA Pembeli</a>` : ""),
             confirmButtonText: "OK"
         });
@@ -2821,7 +3094,7 @@ async function submitKirimInvKwtEmail() {
         return;
     }
 
-    const docType = ((document.getElementById("send-ik-doctype") || {}).value) || "invoice";
+    const docType = ((document.getElementById("send-ik-doctype") || {}).value) || "all_3";
     const subject = ((document.getElementById("send-ik-subject") || {}).value || "").trim();
     const messageNote = ((document.getElementById("send-ik-email-note") || {}).value || "").trim();
     const attachPdf = Boolean((document.getElementById("send-ik-attach-pdf") || { checked: true }).checked);
@@ -2831,13 +3104,18 @@ async function submitKirimInvKwtEmail() {
     const loadBtn = mulaiLoadingBtn("btnSendInvKwtEmail", `<i class="fa-solid fa-paper-plane me-1"></i> Kirim Email ke Pembeli Sekarang`);
 
     try {
-        let pdfBase64 = "";
-        let fileName = "";
+        let attachmentsList = [];
+        let primaryPdfBase64 = "";
+        let primaryFileName = "";
         if (attachPdf) {
-            const pdfRes = await generateInvKwtPdfObject(rec, docType);
-            if (pdfRes) {
-                pdfBase64 = pdfRes.doc.output("datauristring");
-                fileName = pdfRes.fileName;
+            const pdfBatch = await generateInvKwtPdfBatch(rec, docType);
+            attachmentsList = pdfBatch.map(p => ({
+                pdfBase64: p.doc.output("datauristring"),
+                fileName: p.fileName
+            }));
+            if (attachmentsList.length > 0) {
+                primaryPdfBase64 = attachmentsList[0].pdfBase64;
+                primaryFileName = attachmentsList[0].fileName;
             }
         }
 
@@ -2882,8 +3160,9 @@ async function submitKirimInvKwtEmail() {
                 toEmail: toEmail,
                 subject: subject || `${meta.docLabel} ${meta.docNo}`,
                 messageNote: messageNote,
-                pdfBase64: pdfBase64,
-                fileName: fileName,
+                pdfBase64: primaryPdfBase64,
+                fileName: primaryFileName,
+                attachmentsList: attachmentsList,
                 docInfo: docInfo
             }
         });
@@ -2891,11 +3170,14 @@ async function submitKirimInvKwtEmail() {
         stopLoadingBtn(loadBtn);
         if (res && res.status === "success") {
             if (AppState.ui.sendDocModal) AppState.ui.sendDocModal.hide();
+            const countTxt = res.attachedCount > 1
+                ? `(dengan ${res.attachedCount} lampiran PDF terpisah)`
+                : (res.attachedPdf ? "(dengan lampiran PDF)" : "");
             Swal.fire({
                 icon: "success",
                 title: "Email Terkirim!",
-                text: `${meta.docLabel} ${res.attachedPdf ? "(dengan lampiran PDF) " : ""}berhasil dikirim ke ${res.toEmail}.`,
-                timer: 2400,
+                text: `${meta.docLabel} ${countTxt} berhasil dikirim ke ${res.toEmail}.`,
+                timer: 2600,
                 showConfirmButton: false
             });
         } else {
