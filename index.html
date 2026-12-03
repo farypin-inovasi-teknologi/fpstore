@@ -13,6 +13,16 @@
             display: none !important;
         }
     </style>
+    <noscript>
+        <style>
+            #antiClickjack {
+                display: none !important;
+            }
+            body {
+                display: block !important;
+            }
+        </style>
+    </noscript>
     <script>
         (function () {
             try {
@@ -30,17 +40,62 @@
     <meta name="description"
         content="Farypin Store menyediakan berbagai aplikasi pendidikan, instansi, desa, dan sistem informasi sekolah terbaik berbasis Google Workspace.">
     <meta name="keywords"
-        content="Farypin Store, FPS, Farypin, Farypin IT, aplikasi pendidikan, aplikasi desa, source code sekolah, aplikasi Google Apps Script, e-commerce pendidikan, sistem absen online, aplikasi kelulusan, SiDiMAS, TTE">
-    <meta name="robots" content="index, follow">
+        content="Farypin Store, FPS, Farypin, Farypin IT, aplikasi pendidikan, aplikasi desa, source code sekolah, aplikasi Google Apps Script, e-commerce pendidikan, sistem absen online, aplikasi kelulusan, SiDiMAS, SiBUkINSTal, TTE">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <meta name="author" content="PT Farypin Inovasi Teknologi">
+    <link rel="canonical" href="https://farypinstore.my.id/">
 
     <!-- Open Graph -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Farypin Store - Inovasi Teknologi Pendidikan">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="Farypin Store">
+    <meta property="og:title" content="Farypin Store - Inovasi Teknologi &amp; Aplikasi Digital">
     <meta property="og:description"
-        content="Katalog produk aplikasi pendidikan, perusahaan, dan sistem informasi sekolah, kantor, perusahaan dan desa.">
-    <meta property="og:image" content="https://www.farypinstore.my.id/logo.png">
-    <meta property="og:url" content="https://www.farypinstore.my.id/">
+        content="Katalog produk aplikasi pendidikan, instansi, pemerintahan desa, dan sistem informasi sekolah terbaik berbasis Google Workspace.">
+    <meta property="og:image" content="https://farypinstore.my.id/logo.png">
+    <meta property="og:url" content="https://farypinstore.my.id/">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Farypin Store - Inovasi Teknologi &amp; Aplikasi Digital">
+    <meta name="twitter:description"
+        content="Katalog aplikasi sekolah, pemerintahan desa, dan sistem informasi instansi dari PT Farypin Inovasi Teknologi.">
+    <meta name="twitter:image" content="https://farypinstore.my.id/logo.png">
+
+    <!-- Schema.org Structured Data (Terbaca Langsung Googlebot Tanpa Menunggu API) -->
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "Organization",
+                    "@id": "https://farypinstore.my.id/#organization",
+                    "name": "PT Farypin Inovasi Teknologi",
+                    "alternateName": "Farypin Store",
+                    "url": "https://farypinstore.my.id/",
+                    "logo": "https://farypinstore.my.id/logo.png",
+                    "contactPoint": {
+                        "@type": "ContactPoint",
+                        "telephone": "+62-852-1990-1909",
+                        "contactType": "customer service",
+                        "areaServed": "ID",
+                        "availableLanguage": "Indonesian"
+                    }
+                },
+                {
+                    "@type": "WebSite",
+                    "@id": "https://farypinstore.my.id/#website",
+                    "url": "https://farypinstore.my.id/",
+                    "name": "Farypin Store",
+                    "description": "Katalog produk aplikasi pendidikan, sekolah, desa, dan instansi berbasis Google Workspace.",
+                    "publisher": {
+                        "@id": "https://farypinstore.my.id/#organization"
+                    },
+                    "inLanguage": "id-ID"
+                }
+            ]
+        }
+    </script>
 
     <!-- PWA & Icons -->
     <link rel="icon" type="image/png" href="./assets/img/icon-192.png">
@@ -272,8 +327,8 @@
             <section class="hero">
                 <div id="heroImageArea"></div>
                 <div id="promoArea"></div>
-                <h1 id="heroJudul">Memuat...</h1>
-                <p id="heroDeskripsi">Memuat deskripsi toko...</p>
+                <h1 id="heroJudul">Farypin Store — Aplikasi Digital &amp; Sistem Informasi Sekolah, Desa &amp; Instansi</h1>
+                <p id="heroDeskripsi">Solusi pengembangan aplikasi web &amp; cloud berbasis Google Workspace dari PT Farypin Inovasi Teknologi untuk sekolah, pemerintahan desa, dan instansi.</p>
             </section>
 
             <h2 class="section-title" id="toko">Katalog Produk</h2>
@@ -300,7 +355,7 @@
             <div class="product-grid mb-5" id="daftarProduk">
                 <div style="grid-column: 1/-1; text-align: center;" class="py-4">
                     <i class="fa-solid fa-spinner fa-spin fa-2x text-primary"></i>
-                    <p class="mt-2 text-muted">Mengambil data katalog dari server...</p>
+                    <p class="mt-2 text-muted">Menyiapkan katalog aplikasi pendidikan, pemerintahan desa, &amp; instansi PT Farypin Inovasi Teknologi...</p>
                 </div>
             </div>
 
