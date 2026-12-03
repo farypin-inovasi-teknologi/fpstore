@@ -769,23 +769,35 @@
                 </div>
             </div>
 
-            <div class="row g-2 mb-3">
-                <div class="col-md-8">
+            <div class="row g-2 mb-3 align-items-center">
+                <div class="col-lg-6 col-md-5">
                     <input type="search" id="search-invkwt-input" class="form-control form-control-sm"
                         placeholder="Cari nomor invoice/kwitansi, nama pembeli, perusahaan/instansi, no HP, atau nama barang..."
-                        oninput="renderTableInvKwt()">
+                        oninput="onFilterInvKwtChanged()">
                 </div>
-                <div class="col-md-4">
-                    <select id="filter-invkwt-status" class="form-select form-select-sm" onchange="renderTableInvKwt()">
+                <div class="col-lg-3 col-md-4">
+                    <select id="filter-invkwt-status" class="form-select form-select-sm" onchange="onFilterInvKwtChanged()">
                         <option value="Semua">Semua Status Pelunasan</option>
                         <option value="Lunas">Sudah Lunas (Ada Tgl Pelunasan)</option>
                         <option value="Belum">Belum Pelunasan</option>
                     </select>
                 </div>
+                <div class="col-lg-3 col-md-3">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light fw-semibold text-muted">Tampil</span>
+                        <select id="invkwt-page-size" class="form-select form-select-sm" onchange="changeInvKwtPageSize(this.value)" title="Jumlah baris per halaman">
+                            <option value="10" selected>10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="all">Semua</option>
+                        </select>
+                    </div>
+                </div>
             </div>
 
             <div class="table-responsive">
-                <table class="table table-bordered table-hover bg-white align-middle"
+                <table class="table table-bordered table-hover bg-white align-middle mb-0"
                     style="font-size: 0.88rem; min-width: 900px;">
                     <thead class="table-dark">
                         <tr>
@@ -798,7 +810,15 @@
                         </tr>
                     </thead>
                     <tbody id="table-invkwt-body"></tbody>
+                    <tfoot id="table-invkwt-foot"></tfoot>
                 </table>
+            </div>
+
+            <div id="invkwt-pagination-wrap" class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+                <div id="invkwt-pagination-info" class="small text-muted fw-semibold"></div>
+                <nav aria-label="Navigasi Halaman Invoice &amp; Kwitansi">
+                    <ul id="invkwt-pagination-nav" class="pagination pagination-sm mb-0"></ul>
+                </nav>
             </div>
         </div>
     </section>
@@ -1884,9 +1904,10 @@
                                 <i class="fa-solid fa-file-pdf me-1"></i> Pilih Dokumen yang Dikirim
                             </label>
                             <select id="send-ik-doctype" class="form-select form-select-sm border-primary fw-semibold" onchange="refreshSendInvKwtContent()">
-                                <option value="invoice">Invoice / Faktur</option>
-                                <option value="kwitansi">Kwitansi Pembayaran</option>
-                                <option value="kwitansi_v2">Kwitansi v2 (3 Tanda Tangan)</option>
+                                <option value="all_3" selected>Semua 3 Dokumen Sekaligus (Invoice + Kwitansi + Kwt v2)</option>
+                                <option value="invoice">Invoice / Faktur Saja</option>
+                                <option value="kwitansi">Kwitansi Pembayaran Saja</option>
+                                <option value="kwitansi_v2">Kwitansi v2 (3 Tanda Tangan) Saja</option>
                             </select>
                         </div>
                         <div class="col-md-6">
