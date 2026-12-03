@@ -3,7 +3,7 @@
 // ============================================================
 
 const APP_CONFIG = {
-    GAS_API_URL: "https://script.google.com/macros/s/AKfycbxyt0iNpSXTinNaiuuid231J1RqXl3ksvl8udBf1saKo5dfBXJ5NyrF7yQ0amjiEWrs/exec",
+    GAS_API_URL: "https://script.google.com/macros/s/AKfycby3tGMlBZVHrkcA4JtHOQv8F0kOoqYebvcq93dN9jJMviCeeF9SOORHGdd1SNJaM5Xr/exec",
     LINK_PLAYSTORE: "https://play.google.com/store/apps/details?id=farypin.store",
     COMPANY_WEBSITE: "https://www.farypin-inovasiteknologi.com",
     PLACEHOLDER_IMG: "./assets/img/placeholder.svg",
