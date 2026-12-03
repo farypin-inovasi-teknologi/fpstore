@@ -1,0 +1,332 @@
+/* =========================================================
+   FPSTORE — Responsive & Mobile Stylesheet
+   ========================================================= */
+
+@media screen and (max-width: 991px) {
+    .product-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+    }
+
+    .nav-links {
+        gap: 12px;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    /* Cegah iOS Safari auto-zoom pada kolom input tanpa merusak ukuran tombol kecil */
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+
+    .main-navbar {
+        height: 60px;
+        padding: 0 10px;
+    }
+
+    .nav-logo .nav-logo-text {
+        display: none;
+    }
+
+    .nav-logo img {
+        width: 36px;
+        height: 36px;
+        display: block !important;
+        margin-right: 4px;
+    }
+
+    .nav-search {
+        display: block;
+        margin: 0 10px;
+        flex-grow: 1;
+        max-width: none;
+    }
+
+    .nav-search input {
+        padding: 7px 32px 7px 34px;
+        font-size: 14px !important;
+    }
+
+    .nav-search .search-icon {
+        left: 12px;
+    }
+
+    .ticker-wrap {
+        top: 60px;
+        height: 26px;
+        line-height: 26px;
+    }
+
+    .ticker-text {
+        font-size: 0.76rem;
+        animation: ticker 22s linear infinite;
+    }
+
+    .container-utama {
+        margin-top: 90px;
+        padding: 12px;
+        min-height: auto;
+    }
+
+    /* Bottom Navigation Bar HP */
+    .mobile-bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: #ffffff;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        padding: 10px 0 8px 0;
+        box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.08);
+        z-index: 9999;
+        border-top-left-radius: 18px;
+        border-top-right-radius: 18px;
+        border-top: 1px solid #f1f5f9;
+        transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body.has-promo .mobile-bottom-nav {
+        transform: translateY(-74px);
+    }
+
+    .bottom-nav-item {
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        text-decoration: none;
+        color: #94a3b8;
+        font-size: 0.66rem;
+        font-weight: 600;
+        transition: color 0.2s;
+        position: relative;
+    }
+
+    .bottom-nav-item i {
+        font-size: 1.2rem;
+        margin-bottom: 3px;
+        transition: transform 0.2s;
+    }
+
+    .bottom-nav-item.active,
+    .bottom-nav-item.active i {
+        color: var(--fp-primary);
+    }
+
+    .bottom-nav-item.active i {
+        transform: translateY(-2px);
+    }
+
+    /* Angkat Tombol Melayang di atas Bottom Nav */
+    .floating-btn {
+        bottom: 84px;
+        width: 45px;
+        height: 45px;
+        font-size: 1.3rem;
+    }
+
+    body.has-promo .floating-btn {
+        bottom: 156px;
+    }
+
+    #btnTop {
+        left: 14px;
+    }
+
+    #btnWA_floating {
+        right: 14px;
+    }
+
+    .hero {
+        padding: 28px 15px;
+        margin-bottom: 20px;
+        border-radius: 16px;
+    }
+
+    .hero h1 {
+        font-size: 1.25rem;
+        margin-bottom: 10px;
+    }
+
+    .section-title {
+        font-size: 1.4rem;
+        margin: 26px 0 16px;
+    }
+
+    /* Sembunyikan Sidebar Kiri Desktop pada HP (HP memakai Dropdown Hamburger) */
+    .admin-sidebar {
+        display: none !important;
+    }
+
+    body.admin-logged-in {
+        padding-left: 0 !important;
+    }
+
+    .admin-hamburger-menu .dropdown-item.active {
+        background: #eef2ff;
+        color: var(--fp-primary);
+        font-weight: 700;
+    }
+
+    .catalog-toolbar {
+        flex-wrap: wrap;
+        padding: 10px 12px;
+        gap: 10px;
+    }
+
+    .category-pills {
+        width: 100%;
+    }
+
+    /* HP: Sejajarkan tombol Favorit (30%) dan kolom Urutkan (70%) dalam 1 baris */
+    .catalog-sort {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .catalog-sort .btn-fav-filter {
+        flex: 0 0 calc(30% - 4px);
+        max-width: calc(30% - 4px);
+        padding: 6px 4px;
+        font-size: 0.74rem;
+        gap: 4px;
+        height: 38px;
+        justify-content: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .catalog-sort .select-catalog-sort {
+        flex: 0 0 calc(70% - 4px);
+        max-width: calc(70% - 4px);
+        min-width: 0 !important;
+        width: calc(70% - 4px) !important;
+        height: 38px;
+        font-size: 0.85rem !important;
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+
+    .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .card-custom {
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .card-img-wrapper {
+        height: 130px;
+        padding: 10px;
+    }
+
+    .card-img-custom {
+        height: 110px;
+        padding: 4px;
+    }
+
+    .card-body-custom {
+        padding: 10px 8px 12px;
+    }
+
+    .card-title-custom {
+        font-size: 0.85rem;
+    }
+
+    .price-wrapper {
+        padding-right: 36px;
+    }
+
+    .price-wrapper .main-price {
+        font-size: 0.92rem;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0;
+        line-height: 1.2;
+    }
+
+    .price-wrapper .main-price small {
+        font-size: 0.65rem;
+        display: block;
+    }
+
+    .btn-add-cart-circle {
+        width: 36px;
+        height: 36px;
+        bottom: 10px;
+        right: 10px;
+        font-size: 0.88rem;
+    }
+
+    .footer-pro {
+        border-radius: 0;
+        padding: 28px 15px 92px !important;
+        text-align: center;
+        margin-top: 48px;
+    }
+
+    .footer-pro .d-flex.align-items-center,
+    .footer-pro .d-flex.align-items-start,
+    .footer-pro .d-flex.flex-wrap {
+        justify-content: center;
+    }
+
+    .offcanvas-end {
+        height: 100vh !important;
+        top: 0 !important;
+        width: 88% !important;
+        max-width: 100%;
+        border-radius: 0;
+    }
+
+    .admin-panel {
+        padding: 16px;
+        margin-top: 10px;
+        margin-bottom: 80px;
+    }
+
+    .ss-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+    }
+
+    .playstore-banner {
+        z-index: 10350;
+    }
+
+    .compare-floating-bar {
+        bottom: 84px;
+        width: calc(100% - 28px);
+        max-width: 380px;
+        justify-content: space-between;
+        padding: 8px 14px;
+        font-size: 0.8rem;
+    }
+
+    body.has-promo .compare-floating-bar {
+        bottom: 156px;
+    }
+
+    .btn-card-action {
+        width: 28px;
+        height: 28px;
+        font-size: 0.76rem;
+    }
+
+    .faq-section {
+        padding: 22px 14px;
+        border-radius: 16px;
+    }
+}

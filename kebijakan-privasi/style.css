@@ -1,0 +1,147 @@
+/* =========================================================
+   FPSTORE — Kebijakan Privasi Stylesheet
+   ========================================================= */
+
+:root {
+    --primary-color: #4f46e5;
+    --text-color: #1f2937;
+    --bg-color: #f8fafc;
+    --card-bg: #ffffff;
+}
+
+body {
+    font-family: 'Outfit', sans-serif;
+    line-height: 1.7;
+    color: var(--text-color);
+    background-color: var(--bg-color);
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.card {
+    background: var(--card-bg);
+    padding: 50px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+header {
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 25px;
+    margin-bottom: 35px;
+    text-align: center;
+}
+
+h1 {
+    color: #1e1b4b;
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin: 0 0 10px 0;
+}
+
+.last-updated {
+    color: #64748b;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+h2 {
+    color: var(--primary-color);
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-top: 35px;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+p,
+li {
+    font-size: 1.05rem;
+    color: #475569;
+    margin-bottom: 15px;
+}
+
+ul {
+    padding-left: 20px;
+    margin-bottom: 20px;
+}
+
+li {
+    margin-bottom: 8px;
+}
+
+.highlight-box {
+    background: #eff6ff;
+    padding: 20px;
+    border-radius: 12px;
+    border-left: 4px solid var(--primary-color);
+    margin: 25px 0;
+}
+
+.highlight-box p:last-child {
+    margin-bottom: 0;
+}
+
+.contact-info {
+    background: #f1f5f9;
+    padding: 25px;
+    border-radius: 12px;
+    margin-top: 30px;
+}
+
+.contact-info ul {
+    list-style-type: none;
+    padding-left: 0;
+    margin-bottom: 0;
+}
+
+.contact-info a {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+footer {
+    text-align: center;
+    margin-top: 40px;
+    color: #94a3b8;
+    font-size: 0.9rem;
+}
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: #64748b;
+    font-weight: 600;
+    margin-bottom: 20px;
+    transition: color 0.25s;
+}
+
+.back-btn:hover {
+    color: var(--primary-color);
+}
+
+@media (max-width: 600px) {
+    .card {
+        padding: 30px 20px;
+    }
+
+    h1 {
+        font-size: 1.8rem;
+    }
+
+    .container {
+        margin: 20px auto;
+    }
+}

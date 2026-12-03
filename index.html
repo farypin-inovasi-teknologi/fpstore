@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Farypin Store — Inovasi Teknologi &amp; Aplikasi Digital</title>
+
+    <!-- Anti-Clickjacking Shield (mencegah halaman dimuat di dalam iframe pihak ketiga) -->
+    <style id="antiClickjack">
+        body {
+            display: none !important;
+        }
+    </style>
+    <script>
+        (function () {
+            try {
+                if (window.self === window.top) {
+                    var ac = document.getElementById("antiClickjack");
+                    if (ac && ac.parentNode) ac.parentNode.removeChild(ac);
+                } else {
+                    window.top.location = window.self.location;
+                }
+            } catch (e) {
+                // Jika diblokir sandbox iframe, biarkan body tetap tersembunyi agar tidak bisa di-clickjack
+            }
+        })();
+    </script>
+    <meta name="description"
+        content="Farypin Store menyediakan berbagai aplikasi pendidikan, instansi, desa, dan sistem informasi sekolah terbaik berbasis Google Workspace.">
+    <meta name="keywords"
+        content="Farypin Store, FPS, Farypin, Farypin IT, aplikasi pendidikan, aplikasi desa, source code sekolah, aplikasi Google Apps Script, e-commerce pendidikan, sistem absen online, aplikasi kelulusan, SiDiMAS, TTE">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="PT Farypin Inovasi Teknologi">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Farypin Store - Inovasi Teknologi Pendidikan">
+    <meta property="og:description"
+        content="Katalog produk aplikasi pendidikan, perusahaan, dan sistem informasi sekolah, kantor, perusahaan dan desa.">
+    <meta property="og:image" content="https://www.farypinstore.my.id/logo.png">
+    <meta property="og:url" content="https://www.farypinstore.my.id/">
+
+    <!-- PWA & Icons -->
+    <link rel="icon" type="image/png" href="./assets/img/icon-192.png">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="apple-touch-icon" href="./assets/img/icon-192.png">
+
+    <!-- Vendor CSS -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" rel="stylesheet">
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+
+    <!-- Modular App CSS -->
+    <link rel="stylesheet" href="./assets/css/style.css">
+    <link rel="stylesheet" href="./assets/css/mobile.css">
+</head>
+
+<body>
+
+    <!-- =======================================================
+         NAVBAR ATAS
+         ======================================================= -->
+    <nav class="main-navbar" aria-label="Navigasi Utama">
+        <div class="nav-logo" id="logoArea" onclick="navTo('public'); window.scrollTo(0,0);" role="button" tabindex="0">
+            <img id="view-navLogo" src="./logo.png" alt="Logo Farypin Store">
+            <span class="nav-logo-text" id="view-navText">Farypin Store</span>
+        </div>
+
+        <div class="nav-search">
+            <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+            <input type="search" id="searchInput" placeholder="Cari produk aplikasi..." aria-label="Cari produk aplikasi"
+                oninput="cariProduk(this.value)">
+            <button type="button" id="btnClearSearch" class="btn-clear-search" onclick="clearSearch()"
+                aria-label="Hapus pencarian">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Menu Umum Atas (Desktop) -->
+        <div class="nav-links d-none d-md-flex" id="navLinks">
+            <a href="javascript:void(0)" onclick="navTo('public')">Beranda</a>
+            <a href="javascript:void(0)"
+                onclick="navTo('public'); setTimeout(function(){ const el = document.getElementById('toko'); if (el) el.scrollIntoView({ behavior: 'smooth' }); }, 100);">Produk</a>
+            <a href="javascript:void(0)" onclick="navTo('track')">
+                <i class="fa-solid fa-truck-fast text-primary"></i> Lacak Pesanan
+            </a>
+            <a href="javascript:void(0)"
+                onclick="navTo('public'); setTimeout(function(){ const el = document.getElementById('faq-section'); if (el) el.scrollIntoView({ behavior: 'smooth' }); }, 100);">FAQ</a>
+            <a href="javascript:void(0)" onclick="bukaProfil()">Profil</a>
+            <a href="javascript:void(0)" onclick="navTo('cart')" style="color:#ef4444;">
+                <i class="fa-solid fa-cart-shopping"></i> Keranjang
+                <span class="cart-badge-count bg-danger text-white rounded px-1" style="font-size:0.75rem;">0</span>
+            </a>
+            <a href="javascript:void(0)" id="nav-btn-login-desktop" onclick="navTo('login')">
+                <i class="fa-solid fa-lock"></i> Admin
+            </a>
+            <a href="javascript:void(0)" class="admin-only d-none nav-admin-pill" onclick="navTo('admin-dashboard')">
+                <i class="fa-solid fa-user-shield me-1"></i> Panel Admin
+            </a>
+        </div>
+
+        <!-- Menu Login / Hamburger Dropdown Admin Mobile -->
+        <div class="d-md-none ms-auto d-flex align-items-center gap-2">
+            <a href="javascript:void(0)" id="nav-btn-login-mobile" onclick="navTo('login')" class="text-dark fs-5"
+                aria-label="Login Admin">
+                <i class="fa-solid fa-lock"></i>
+            </a>
+
+            <div class="dropdown admin-only d-none">
+                <button type="button" class="btn btn-sm btn-light border rounded-3 px-2 py-1 shadow-sm"
+                    data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu Admin Hamburger">
+                    <i class="fa-solid fa-bars fs-5 text-dark"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 mt-2 admin-hamburger-menu"
+                    style="font-size: 0.92rem; min-width: 225px;">
+                    <li>
+                        <h6 class="dropdown-header text-primary fw-bold">
+                            <i class="fa-solid fa-user-shield me-1"></i> Menu Khusus Admin
+                        </h6>
+                    </li>
+                    <li><a class="dropdown-item py-2" data-admin-nav="public" href="javascript:void(0)" onclick="navTo('public')">
+                            <i class="fa-solid fa-house text-primary me-2" style="width:20px;text-align:center;"></i>
+                            Beranda Toko</a></li>
+                    <li><a class="dropdown-item py-2" data-admin-nav="admin-dashboard" href="javascript:void(0)" onclick="navTo('admin-dashboard')">
+                            <i class="fa-solid fa-gauge-high text-info me-2" style="width:20px;text-align:center;"></i>
+                            Dashboard</a></li>
+                    <li><a class="dropdown-item py-2" data-admin-nav="admin-orders" href="javascript:void(0)" onclick="navTo('admin-orders')">
+                            <i class="fa-solid fa-clipboard-list text-primary me-2"
+                                style="width:20px;text-align:center;"></i> Pesanan Baru</a></li>
+                    <li><a class="dropdown-item py-2" data-admin-nav="admin-invkwt" href="javascript:void(0)" onclick="navTo('admin-invkwt')">
+                            <i class="fa-solid fa-file-invoice-dollar text-success me-2"
+                                style="width:20px;text-align:center;"></i> Buat Invoice &amp; Kwt</a></li>
+                    <li><a class="dropdown-item py-2" data-admin-nav="admin-products" href="javascript:void(0)" onclick="navTo('admin-products')">
+                            <i class="fa-solid fa-box text-success me-2" style="width:20px;text-align:center;"></i>
+                            Katalog Produk</a></li>
+                    <li><a class="dropdown-item py-2" data-admin-nav="admin-opsi" href="javascript:void(0)" onclick="navTo('admin-opsi')">
+                            <i class="fa-solid fa-tags text-indigo me-2" style="width:20px;text-align:center;"></i>
+                            Opsi Harga</a></li>
+                    <li><a class="dropdown-item py-2" data-admin-nav="admin-vouchers" href="javascript:void(0)" onclick="navTo('admin-vouchers')">
+                            <i class="fa-solid fa-ticket text-danger me-2" style="width:20px;text-align:center;"></i>
+                            Voucher Diskon</a></li>
+                    <li><a class="dropdown-item py-2" data-admin-nav="admin-reviews" href="javascript:void(0)" onclick="navTo('admin-reviews')">
+                            <i class="fa-solid fa-comments text-warning me-2" style="width:20px;text-align:center;"></i>
+                            Moderasi Ulasan</a></li>
+                    <li><a class="dropdown-item py-2" data-admin-nav="admin-users" href="javascript:void(0)" onclick="navTo('admin-users')">
+                            <i class="fa-solid fa-users-gear text-primary me-2" style="width:20px;text-align:center;"></i>
+                            Manajemen Admin</a></li>
+                    <li><a class="dropdown-item py-2" data-admin-nav="admin-settings" href="javascript:void(0)" onclick="navTo('admin-settings')">
+                            <i class="fa-solid fa-gear text-secondary me-2" style="width:20px;text-align:center;"></i>
+                            Pengaturan</a></li>
+                    <li><a class="dropdown-item py-2" data-admin-nav="admin-profile" href="javascript:void(0)" onclick="navTo('admin-profile')">
+                            <i class="fa-solid fa-user-tie text-dark me-2" style="width:20px;text-align:center;"></i>
+                            Profil &amp; Kontak</a></li>
+                    <li>
+                        <hr class="dropdown-divider">
+                    </li>
+                    <li><a class="dropdown-item py-2 text-danger fw-bold" href="javascript:void(0)" onclick="logout()">
+                            <i class="fa-solid fa-right-from-bracket me-2" style="width:20px;text-align:center;"></i>
+                            Keluar</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Bottom Navigation Mobile (Urutan: Produk - Keranjang - Beranda Tengah - Lacak - Profil) -->
+    <div class="mobile-bottom-nav d-md-none" role="navigation" aria-label="Navigasi Bawah Mobile">
+        <a href="javascript:void(0)"
+            onclick="navTo('public'); setTimeout(function(){ const el = document.getElementById('toko'); if (el) el.scrollIntoView({ behavior: 'smooth' }); }, 100);"
+            class="bottom-nav-item" id="bnav-prod">
+            <i class="fa-solid fa-box-open"></i><span>Produk</span>
+        </a>
+        <a href="javascript:void(0)" onclick="navTo('cart')" class="bottom-nav-item position-relative" id="bnav-cart">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span class="cart-badge-count position-absolute translate-middle badge rounded-pill bg-danger"
+                style="top: -2px; left: 60%; font-size: 0.55rem; padding: 2px 4px;">0</span>
+            <span>Keranjang</span>
+        </a>
+        <a href="javascript:void(0)" onclick="navTo('public'); window.scrollTo(0,0);" class="bottom-nav-item active"
+            id="bnav-home">
+            <i class="fa-solid fa-house"></i><span>Beranda</span>
+        </a>
+        <a href="javascript:void(0)" onclick="navTo('track')" class="bottom-nav-item" id="bnav-track">
+            <i class="fa-solid fa-truck-fast"></i><span>Lacak</span>
+        </a>
+        <a href="javascript:void(0)" onclick="bukaProfil()" class="bottom-nav-item" id="bnav-prof">
+            <i class="fa-solid fa-user"></i><span>Profil</span>
+        </a>
+    </div>
+
+    <!-- Ticker Pembeli -->
+    <div class="ticker-wrap" aria-live="polite">
+        <div class="ticker-text" id="buyer-ticker">Selamat datang di Farypin Store</div>
+    </div>
+
+    <!-- Sidebar Menu Kiri Khusus Admin (Desktop / Laptop) -->
+    <aside id="adminSidebar" class="admin-sidebar admin-only d-none" aria-label="Menu Kiri Khusus Admin">
+        <div class="admin-sidebar-header">
+            <div class="admin-sidebar-avatar">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div class="overflow-hidden">
+                <div id="sidebar-admin-name" class="fw-bold text-dark text-truncate" style="font-size:0.9rem;">Administrator</div>
+                <small class="text-primary fw-semibold d-block" style="font-size:0.72rem;">Menu Khusus Admin</small>
+            </div>
+        </div>
+
+        <nav class="admin-sidebar-nav">
+            <a href="javascript:void(0)" class="admin-side-link active" data-admin-nav="public" onclick="navTo('public')">
+                <i class="fa-solid fa-house text-primary"></i>
+                <span>Beranda Toko</span>
+            </a>
+            <a href="javascript:void(0)" class="admin-side-link" data-admin-nav="admin-dashboard" onclick="navTo('admin-dashboard')">
+                <i class="fa-solid fa-gauge-high text-info"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="javascript:void(0)" class="admin-side-link" data-admin-nav="admin-orders" onclick="navTo('admin-orders')">
+                <i class="fa-solid fa-clipboard-list text-primary"></i>
+                <span>Pesanan Masuk</span>
+            </a>
+            <a href="javascript:void(0)" class="admin-side-link" data-admin-nav="admin-invkwt" onclick="navTo('admin-invkwt')">
+                <i class="fa-solid fa-file-invoice-dollar text-success"></i>
+                <span>Buat Invoice &amp; Kwt</span>
+            </a>
+            <a href="javascript:void(0)" class="admin-side-link" data-admin-nav="admin-products" onclick="navTo('admin-products')">
+                <i class="fa-solid fa-box text-success"></i>
+                <span>Katalog Produk</span>
+            </a>
+            <a href="javascript:void(0)" class="admin-side-link" data-admin-nav="admin-opsi" onclick="navTo('admin-opsi')">
+                <i class="fa-solid fa-tags text-indigo"></i>
+                <span>Opsi Harga</span>
+            </a>
+            <a href="javascript:void(0)" class="admin-side-link" data-admin-nav="admin-vouchers" onclick="navTo('admin-vouchers')">
+                <i class="fa-solid fa-ticket text-danger"></i>
+                <span>Voucher Diskon</span>
+            </a>
+            <a href="javascript:void(0)" class="admin-side-link" data-admin-nav="admin-reviews" onclick="navTo('admin-reviews')">
+                <i class="fa-solid fa-comments text-warning"></i>
+                <span>Moderasi Ulasan</span>
+            </a>
+            <a href="javascript:void(0)" class="admin-side-link" data-admin-nav="admin-users" onclick="navTo('admin-users')">
+                <i class="fa-solid fa-users-gear text-primary"></i>
+                <span>Manajemen Admin</span>
+            </a>
+            <a href="javascript:void(0)" class="admin-side-link" data-admin-nav="admin-settings" onclick="navTo('admin-settings')">
+                <i class="fa-solid fa-gear text-secondary"></i>
+                <span>Pengaturan</span>
+            </a>
+            <a href="javascript:void(0)" class="admin-side-link" data-admin-nav="admin-profile" onclick="navTo('admin-profile')">
+                <i class="fa-solid fa-user-tie text-dark"></i>
+                <span>Profil &amp; Kontak</span>
+            </a>
+        </nav>
+
+        <div class="admin-sidebar-footer">
+            <button type="button" class="btn btn-outline-danger btn-sm w-100 fw-bold rounded-pill" onclick="logout()">
+                <i class="fa-solid fa-right-from-bracket me-1"></i> Keluar Akun
+            </button>
+        </div>
+    </aside>
+
+    <!-- =======================================================
+         VIEW 1: BERANDA & KATALOG PUBLIK
+         ======================================================= -->
+    <main id="view-public" class="spa-view active">
+        <div class="container-utama">
+            <section class="hero">
+                <div id="heroImageArea"></div>
+                <div id="promoArea"></div>
+                <h1 id="heroJudul">Memuat...</h1>
+                <p id="heroDeskripsi">Memuat deskripsi toko...</p>
+            </section>
+
+            <h2 class="section-title" id="toko">Katalog Produk</h2>
+
+            <!-- Toolbar Filter Kategori, Favorit & Sortir -->
+            <div class="catalog-toolbar">
+                <div id="catalog-categories" class="category-pills" aria-label="Filter Kategori">
+                    <button type="button" class="cat-pill active" data-category="Semua">Semua</button>
+                </div>
+                <div class="catalog-sort">
+                    <button type="button" id="btn-filter-wishlist" class="cat-pill btn-fav-filter" onclick="toggleWishlistFilter()">
+                        <i class="fa-solid fa-heart text-danger"></i> <span>Favorit (<span class="wishlist-badge-count">0</span>)</span>
+                    </button>
+                    <select id="catalog-sort" class="form-select form-select-sm rounded-pill select-catalog-sort"
+                        aria-label="Urutkan Produk">
+                        <option value="default">Urutkan: Bawaan</option>
+                        <option value="price-asc">Harga: Termurah</option>
+                        <option value="price-desc">Harga: Termahal</option>
+                        <option value="rating-desc">Rating: Tertinggi</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="product-grid mb-5" id="daftarProduk">
+                <div style="grid-column: 1/-1; text-align: center;" class="py-4">
+                    <i class="fa-solid fa-spinner fa-spin fa-2x text-primary"></i>
+                    <p class="mt-2 text-muted">Mengambil data katalog dari server...</p>
+                </div>
+            </div>
+
+            <!-- Bagian FAQ & Panduan Layanan Purna Jual -->
+            <section id="faq-section" class="faq-section my-5">
+                <div class="text-center mb-4">
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 mb-2 fw-bold">
+                        <i class="fa-solid fa-circle-question me-1"></i> Bantuan &amp; Layanan Purna Jual
+                    </span>
+                    <h2 class="fw-bold" style="color: #1e1b4b;">Pertanyaan yang Sering Diajukan (FAQ)</h2>
+                    <p class="text-muted small mb-0">Informasi lengkap seputar lisensi, instalasi, Surat Penawaran BOS/Instansi, dan garansi teknis.</p>
+                </div>
+                <div class="accordion faq-accordion mx-auto" style="max-width: 860px;" id="faqAccordion"></div>
+            </section>
+
+            <!-- Banner Aplikasi Custom -->
+            <section class="mt-5 p-4 bg-white rounded-4 shadow-sm border text-center position-relative overflow-hidden custom-app-box">
+                <div class="position-absolute top-0 start-0 w-100 h-100 custom-app-bg"></div>
+                <div class="position-relative" style="z-index: 1;">
+                    <i class="fa-solid fa-laptop-code fa-3x mb-3" style="color: #4f46e5;"></i>
+                    <h3 class="fw-bold text-dark mb-2">Butuh Aplikasi Custom Khusus?</h3>
+                    <p class="text-secondary mb-4 mx-auto" style="max-width: 600px; font-size: 0.95rem;">
+                        Jika Anda tidak menemukan aplikasi yang sesuai di katalog, kami siap membuatkan aplikasi custom
+                        berbasis cloud Google Workspace sesuai <em>request</em> (permintaan) Anda.
+                    </p>
+                    <button type="button" class="btn btn-gradient-primary px-4 py-2 fw-bold rounded-pill shadow"
+                        onclick="bukaModalCustom()">
+                        <i class="fa-solid fa-pen-ruler me-1"></i> Pesan Custom Sekarang
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <footer class="footer-pro">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-5 mb-4 pe-lg-5">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <img id="footer-logo" src="./logo.png" alt="Logo Perusahaan"
+                                style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid white;">
+                            <h5 class="mb-0 fs-5" id="footer-namaToko">PT Farypin Inovasi Teknologi</h5>
+                        </div>
+                        <p id="footer-role" style="line-height:1.6; margin-bottom: 20px; font-size:0.95rem;">
+                            Menghadirkan inovasi teknologi untuk pendidikan masa depan.
+                        </p>
+                        <div id="footer-social" class="d-flex flex-wrap"></div>
+
+                        <div class="mt-4 pt-3 border-top border-secondary">
+                            <span class="d-block mb-2 text-light" style="font-size: 0.75rem; opacity: 0.85;">
+                                <i class="fa-solid fa-shield-halved"></i> Telah terdaftar secara resmi di:
+                            </span>
+                            <div
+                                class="d-flex gap-3 align-items-center flex-wrap bg-white px-3 py-2 rounded-3 shadow-sm d-inline-flex">
+                                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjkDaykFRWwvj4GoOsdp84iSbjqp8j6HJEnypJtpmCyHX-c_52kH1rFXIopsUf9ErkgluU07NMROG_BC2RjA2Em5_8S8ISp5OnlL20aQKxel1Wq53NfTRbICJsV66qaPa83OlfLJ8iy0SuMvtBesGYGRKL4iNpQPve0C4LIz3w61kEbikGdUVncq3vbpIT-/s300/ri%20logo%20kemenkum.jpg"
+                                    alt="Kemenkumham RI" class="legal-badge-img" loading="lazy" title="Kemenkumham RI">
+                                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhsRi6fB5jaTUJrHyJdf9p4Pb8yzPVbeQJbrLrfEaUqLtOG-m1okdjWquq7ga-VpK0r7OoFZgzj6qvkFOB5cZuShkfAJDYB_2sfUU13Ttx7Bv5KBRnIzRhwZ1p9KnGayG8LvOUiBsCQziT8Oo1gJzAZeuhntKkQSF-I6cQsV1g4NAL1iH6SybxQeaEVUQNt/s300/ri%20logo%20komdigi.jpg"
+                                    alt="Komdigi" class="legal-badge-img" loading="lazy"
+                                    title="Kementerian Komunikasi dan Digital">
+                                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhbyKi8kqseOfIXqMhBCD3EM7NN5dxpTcRtVRnl0b4nGq-kcp-XDQW1noa-11o2UBjbS9RSwrWK0kAn9hZc7dTX_A7qYiPsmAhQGbJwoxAWn96NlE1CbL_iK7DbyDInDS1DwtsKuL_PukQh1J_l62jitHSLp9qQ-LZNXg8WygBUI2kTZpbCS-oRhGQq_vog/s300/ri%20logo%20pse%20privat.jpg"
+                                    alt="PSE Komdigi" class="legal-badge-img" loading="lazy" title="PSE Komdigi">
+                                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEid0-rizX7YWV2cjV3Ap9bWLxuT0KM-HYW_-M4sICpFZ-_C7tZEf_6lfjD7L5Ixa9kbZR1StLcfcfLdMp-anrKD_jqfgKqaNPllkD58k0jH9x8pokEhj8LbrNP4nfqV9W6grAH6sYhehBnpSSqGSdrp3NvnimnuSf-zPhAleZ1JjOarJ6HKPCXnQ_ofIKI4/s300/ri%20logo%20oss%20rba.jpg"
+                                    alt="OSS RBA" class="legal-badge-img" loading="lazy"
+                                    title="OSS - Kementerian Investasi">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 mb-4 mt-lg-0 mt-2">
+                        <h5>Tautan Cepat</h5>
+                        <a href="javascript:void(0)" class="quick-link" onclick="window.scrollTo({top:0,behavior:'smooth'});">
+                            <i class="fa-solid fa-angle-right me-2 text-info"></i> Beranda
+                        </a>
+                        <a href="javascript:void(0)" class="quick-link"
+                            onclick="document.getElementById('toko').scrollIntoView({behavior:'smooth'});">
+                            <i class="fa-solid fa-angle-right me-2 text-info"></i> Katalog Produk
+                        </a>
+                        <a href="javascript:void(0)" class="quick-link" onclick="navTo('track');">
+                            <i class="fa-solid fa-angle-right me-2 text-info"></i> Lacak Status Pesanan
+                        </a>
+                        <a href="javascript:void(0)" class="quick-link"
+                            onclick="document.getElementById('faq-section').scrollIntoView({behavior:'smooth'});">
+                            <i class="fa-solid fa-angle-right me-2 text-info"></i> FAQ &amp; Garansi
+                        </a>
+                        <a href="javascript:void(0)" class="quick-link" onclick="bukaProfil();">
+                            <i class="fa-solid fa-angle-right me-2 text-info"></i> Profil Perusahaan
+                        </a>
+                        <a href="./kebijakan-privasi/" target="_blank" rel="noopener noreferrer" class="quick-link">
+                            <i class="fa-solid fa-angle-right me-2 text-info"></i> Kebijakan Privasi
+                        </a>
+                    </div>
+
+                    <div class="col-lg-4 mb-4 mt-lg-0 mt-2">
+                        <h5>Hubungi Kami</h5>
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fa-solid fa-map-location-dot fs-5 text-info" style="width:30px;"></i>
+                            <span id="footer-domisili" class="fs-6">-</span>
+                        </div>
+                        <div class="d-flex align-items-start mb-2">
+                            <i class="fa-brands fa-whatsapp fs-5 text-success mt-1" style="width:30px;"></i>
+                            <div id="footer-wa" class="d-flex flex-column">-</div>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fa-solid fa-envelope fs-5 text-warning" style="width:30px;"></i>
+                            <span id="footer-email">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="footer-bottom">
+                    <p class="mb-0">Copyright &copy; 2026 <span id="footer-copyright">PT Farypin Inovasi Teknologi</span>.
+                        Hak Cipta Dilindungi.</p>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- =======================================================
+         VIEW 2: DETAIL PRODUK & ULASAN
+         ======================================================= -->
+    <section id="view-detail" class="spa-view container-utama">
+        <button type="button" class="btn btn-outline-secondary mb-3 fw-bold rounded-pill px-4 shadow-sm"
+            onclick="navTo('public')">
+            <i class="fa-solid fa-arrow-left"></i> Kembali ke Katalog
+        </button>
+
+        <div class="row bg-white p-4 rounded-4 shadow-sm border mb-4">
+            <div class="col-md-5 text-center mb-3 mb-md-0">
+                <img id="det-img" src="./assets/img/placeholder.svg" alt="Foto Produk"
+                    class="img-fluid rounded border p-2 shadow-sm"
+                    style="max-height: 350px; object-fit: contain; width: 100%;">
+            </div>
+            <div class="col-md-7 d-flex flex-column justify-content-center">
+                <div class="mb-2">
+                    <span id="det-kategori" class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 d-none">Umum</span>
+                </div>
+                <h2 id="det-nama" class="fw-bold" style="color: #1e1b4b;">Nama Produk</h2>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <h3 id="det-harga-asli" class="text-primary fw-bold mb-0">Rp 0</h3>
+                    <span id="det-harga-coret" class="text-muted text-decoration-line-through"></span>
+                </div>
+                <p id="det-desc-singkat" class="text-secondary mb-4" style="font-size: 1.02rem;"></p>
+
+                <div class="d-flex flex-wrap gap-2 mt-auto">
+                    <button type="button" class="btn btn-gradient-primary fw-bold px-4 py-2 shadow-sm" id="det-btn-beli">
+                        <i class="fa-solid fa-cart-plus"></i> MASUKKAN KERANJANG
+                    </button>
+                    <button type="button" class="btn btn-outline-primary fw-bold px-3 py-2 shadow-sm"
+                        onclick="unduhPenawaranDetailProduk()">
+                        <i class="fa-solid fa-file-pdf"></i> Buat Penawaran PDF
+                    </button>
+                    <button type="button" id="det-btn-wish"
+                        onclick="toggleWishlist(AppState.currentViewedProductId)"
+                        class="btn btn-outline-danger fw-bold px-3 py-2 shadow-sm">
+                        <i class="fa-regular fa-heart"></i> Favorit
+                    </button>
+                    <a href="#" id="det-btn-vid" target="_blank" rel="noopener noreferrer"
+                        class="btn btn-outline-danger fw-bold px-3 py-2 d-none shadow-sm">
+                        <i class="fa-brands fa-youtube"></i> Video Tutorial
+                    </a>
+                    <a href="#" id="det-btn-demo" target="_blank" rel="noopener noreferrer"
+                        class="btn btn-warning text-dark fw-bold px-3 py-2 d-none shadow-sm">
+                        <i class="fa-solid fa-laptop-code"></i> Uji Coba (Demo)
+                    </a>
+                    <button type="button" id="det-btn-share" onclick="bukaModalShare()"
+                        class="btn btn-outline-secondary fw-bold px-3 py-2 shadow-sm">
+                        <i class="fa-solid fa-share-nodes"></i> Bagikan
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-4 shadow-sm border mb-4">
+            <div id="det-ss-container" class="mb-4 d-none">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-mobile-screen text-primary"></i> Tampilan Aplikasi</h5>
+                <div class="ss-grid" id="det-ss-grid"></div>
+            </div>
+
+            <h4 class="fw-bold border-bottom pb-2 mb-3">
+                <i class="fa-solid fa-list-check text-primary"></i> Spesifikasi &amp; Deskripsi Lengkap
+            </h4>
+            <div id="det-desc-lengkap" class="spec-content"></div>
+        </div>
+
+        <div class="bg-white p-4 rounded-4 shadow-sm border mb-5">
+            <h4 class="fw-bold border-bottom pb-2 mb-4">
+                <i class="fa-solid fa-comments text-warning"></i> Penilaian &amp; Ulasan Pembeli
+            </h4>
+            <div class="row">
+                <div class="col-md-5 border-end pe-md-4 mb-4">
+                    <div class="bg-light p-3 rounded-4 border shadow-sm">
+                        <h6 class="fw-bold mb-3 text-dark">Tulis Pengalaman Anda</h6>
+                        <form id="formUlasan" onsubmit="kirimUlasan(event)">
+                            <input type="hidden" id="ulas-prod-id">
+                            <div class="mb-2">
+                                <input type="text" id="ulas-nama" class="form-control" placeholder="Nama Lengkap *"
+                                    maxlength="100" required>
+                            </div>
+                            <div class="mb-2">
+                                <input type="tel" inputmode="tel" id="ulas-wa" class="form-control"
+                                    placeholder="Nomor WhatsApp (cth: 0812...) *" required>
+                            </div>
+                            <div class="mb-3">
+                                <input type="text" id="ulas-kota" class="form-control" placeholder="Kota Domisili *"
+                                    maxlength="80" required>
+                            </div>
+                            <div class="mb-3 text-center bg-white p-2 rounded border">
+                                <label class="small text-muted mb-1 fw-bold d-block">Pilih Rating Bintang *</label>
+                                <div class="star-rating fs-2 text-warning cursor-pointer" id="star-container"
+                                    role="radiogroup" aria-label="Rating Bintang">
+                                    <i class="fa-regular fa-star" data-val="1" role="radio" aria-label="1 bintang"></i>
+                                    <i class="fa-regular fa-star" data-val="2" role="radio" aria-label="2 bintang"></i>
+                                    <i class="fa-regular fa-star" data-val="3" role="radio" aria-label="3 bintang"></i>
+                                    <i class="fa-regular fa-star" data-val="4" role="radio" aria-label="4 bintang"></i>
+                                    <i class="fa-regular fa-star" data-val="5" role="radio" aria-label="5 bintang"></i>
+                                </div>
+                                <input type="hidden" id="ulas-bintang" required>
+                            </div>
+                            <div class="mb-3">
+                                <textarea id="ulas-teks" class="form-control" rows="3" maxlength="1000"
+                                    placeholder="Tulis komentar pengalaman Anda menggunakan aplikasi ini..."
+                                    required></textarea>
+                            </div>
+                            <button type="submit" id="btn-kirim-ulasan"
+                                class="btn btn-primary w-100 fw-bold py-2 shadow-sm">
+                                <i class="fa-solid fa-paper-plane"></i> Kirim Ulasan
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-7 ps-md-4">
+                    <h6 class="fw-bold mb-3 text-dark">Ulasan Terbaru</h6>
+                    <div id="list-ulasan" style="max-height: 500px; overflow-y: auto; padding-right: 5px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mb-5">
+            <button type="button" class="btn btn-secondary px-5 fw-bold rounded-pill shadow-sm"
+                onclick="navTo('public')">Kembali ke Daftar Produk</button>
+        </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 2B: LACAK STATUS PESANAN & INVOICE
+         ======================================================= -->
+    <section id="view-track" class="spa-view container-utama">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="admin-panel mb-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <h3 class="fw-bold mb-0"><i class="fa-solid fa-truck-fast text-primary me-2"></i>Lacak Status Pesanan</h3>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="navTo('public')">
+                            <i class="fa-solid fa-arrow-left"></i> Kembali ke Toko
+                        </button>
+                    </div>
+                    <p class="text-muted small mb-3">
+                        Masukkan <b>ID Pesanan</b> (contoh: <code>ORD-173...</code>) dan <b>Nomor WhatsApp</b> yang digunakan saat checkout untuk melihat status terbaru dan mengunduh Invoice PDF.
+                    </p>
+
+                    <form onsubmit="cekStatusPesanan(event)" class="row g-2 mb-4">
+                        <div class="col-md-5">
+                            <input type="text" id="track-order-id" class="form-control" placeholder="ID Pesanan (ORD-...)" required>
+                        </div>
+                        <div class="col-md-5">
+                            <input type="tel" inputmode="tel" id="track-order-wa" class="form-control" placeholder="Nomor WhatsApp (0812...)" required>
+                        </div>
+                        <div class="col-md-2 d-grid">
+                            <button type="submit" id="btn-cek-pesanan" class="btn btn-primary fw-bold">
+                                <i class="fa-solid fa-magnifying-glass"></i> Lacak
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="track-result-box" class="mb-4"></div>
+
+                    <div class="bg-light rounded-4 p-3 border">
+                        <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-clock-rotate-left text-secondary me-1"></i> Riwayat Pesanan di Perangkat Ini</h6>
+                        <div id="local-order-history"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 3: LOGIN ADMIN
+         ======================================================= -->
+    <section id="view-login" class="spa-view container-utama">
+        <div class="row justify-content-center mt-5">
+            <div class="col-md-5">
+                <div class="card shadow border-0 rounded-4 overflow-hidden">
+                    <div class="card-header bg-dark text-white text-center py-3">
+                        <h4 class="mb-0"><i class="fa-solid fa-shield-halved me-2"></i>Login Admin</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <form onsubmit="handleLogin(event)">
+                            <div class="mb-3">
+                                <label class="text-muted small" for="logEmail">Email</label>
+                                <input type="email" id="logEmail" class="form-control" autocomplete="username" required>
+                            </div>
+                            <div class="mb-4">
+                                <label class="text-muted small" for="logPass">Password</label>
+                                <div class="input-group">
+                                    <input type="password" id="logPass" class="form-control"
+                                        autocomplete="current-password" required>
+                                    <button type="button" class="input-group-text bg-white cursor-pointer"
+                                        onclick="togglePassword()" aria-label="Tampilkan atau sembunyikan password">
+                                        <i id="toggleIcon" class="fa-solid fa-eye text-muted"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <button type="submit" id="btnLog" class="btn btn-dark w-100 fw-bold py-2">Masuk</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 4: ADMIN DASHBOARD
+         ======================================================= -->
+    <section id="view-admin-dashboard" class="spa-view container-utama">
+        <div class="admin-panel">
+            <h3 class="mb-4 fw-bold"><i class="fa-solid fa-gauge-high text-primary me-2"></i>Dashboard Admin</h3>
+            <div class="row g-3 text-center mb-4">
+                <div class="col-md-4 col-6">
+                    <div class="card stat-card shadow-sm bg-primary text-white p-3">
+                        <h2 id="stat-prod" class="fw-bold mb-1">0</h2>
+                        <p class="mb-0 small">Total Produk</p>
+                    </div>
+                </div>
+                <div class="col-md-4 col-6">
+                    <div class="card stat-card shadow-sm bg-warning text-dark p-3">
+                        <h2 id="stat-order" class="fw-bold mb-1">0</h2>
+                        <p class="mb-0 small">Total Pesanan (<span id="stat-pending">0</span> Pending)</p>
+                    </div>
+                </div>
+                <div class="col-md-4 col-12">
+                    <div class="card stat-card shadow-sm bg-success text-white p-3">
+                        <h3 id="stat-revenue" class="fw-bold mb-1">Rp 0</h3>
+                        <p class="mb-0 small">Omzet (Proses &amp; Selesai)</p>
+                    </div>
+                </div>
+                <div class="col-md-4 col-4">
+                    <div class="card stat-card shadow-sm bg-info text-white p-3">
+                        <h3 id="stat-reviews" class="fw-bold mb-1">0</h3>
+                        <p class="mb-0 small">Ulasan</p>
+                    </div>
+                </div>
+                <div class="col-md-4 col-4">
+                    <div class="card stat-card shadow-sm bg-danger text-white p-3">
+                        <h3 id="stat-vouchers" class="fw-bold mb-1">0</h3>
+                        <p class="mb-0 small">Voucher</p>
+                    </div>
+                </div>
+                <div class="col-md-4 col-4">
+                    <div class="card stat-card shadow-sm bg-dark text-white p-3">
+                        <h3 id="stat-user" class="fw-bold mb-1">0</h3>
+                        <p class="mb-0 small">Admin</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grafik Analitik & Produk Terlaris -->
+            <div class="row g-3">
+                <div class="col-lg-7">
+                    <div class="chart-card">
+                        <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-chart-column text-primary me-1"></i> Grafik Omzet 6 Bulan Terakhir</h6>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="chartRevenue"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="chart-card">
+                        <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-chart-pie text-warning me-1"></i> Rasio Status Pesanan</h6>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="chartStatus"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="chart-card">
+                        <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-trophy text-warning me-1"></i> 5 Aplikasi Terlaris</h6>
+                        <div id="dashboard-top-products">
+                            <p class="text-muted small mb-0">Memuat data analitik...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 5: ADMIN PESANAN (9 KOLOM LENGKAP + FILTER + CSV)
+         ======================================================= -->
+    <section id="view-admin-orders" class="spa-view container-utama">
+        <div class="admin-panel">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h3 class="mb-0 fw-bold"><i class="fa-solid fa-clipboard-list text-primary me-2"></i>Data Pemesanan</h3>
+                <button type="button" class="btn btn-outline-success btn-sm fw-bold" onclick="exportOrdersCSV()">
+                    <i class="fa-solid fa-file-csv me-1"></i> Export CSV
+                </button>
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-md-7">
+                    <input type="search" id="search-order-input" class="form-control form-control-sm"
+                        placeholder="Cari ID Order, nama pemesan, WA, instansi, kota, atau produk..."
+                        oninput="renderAdminOrdersTable()">
+                </div>
+                <div class="col-md-5">
+                    <select id="filter-order-status" class="form-select form-select-sm"
+                        onchange="renderAdminOrdersTable()">
+                        <option value="Semua">Semua Status</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Proses">Proses</option>
+                        <option value="Selesai">Selesai</option>
+                        <option value="Batal">Batal</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped bg-white align-middle"
+                    style="font-size: 0.88rem; min-width: 900px;">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Tgl / ID</th>
+                            <th>Nomor WA</th>
+                            <th>Pemesan</th>
+                            <th>Kota</th>
+                            <th class="text-center">Produk</th>
+                            <th>Total Rp</th>
+                            <th>Status</th>
+                            <th style="width:130px;">Ubah Status</th>
+                            <th class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-orders-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 5B: ADMIN BUAT INVOICE & KWITANSI MANUAL
+         ======================================================= -->
+    <section id="view-admin-invkwt" class="spa-view container-utama">
+        <div class="admin-panel">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                    <h3 class="mb-0 fw-bold">
+                        <i class="fa-solid fa-file-invoice-dollar text-primary me-2"></i>Buat Invoice &amp; Kwitansi
+                    </h3>
+                    <small class="text-muted">Khusus pemesanan / pembelian langsung atau custom di luar daftar katalog reguler.</small>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-outline-primary fw-bold shadow-sm" onclick="openModalSignatureSettings()">
+                        <i class="fa-solid fa-signature me-1"></i> Atur Scan TTD &amp; Stempel
+                    </button>
+                    <button type="button" class="btn btn-success fw-bold shadow-sm" onclick="openModalFormInvKwt()">
+                        <i class="fa-solid fa-plus me-1"></i> Tambah Invoice &amp; Kwt
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-md-8">
+                    <input type="search" id="search-invkwt-input" class="form-control form-control-sm"
+                        placeholder="Cari nomor invoice/kwitansi, nama pembeli, perusahaan/instansi, no HP, atau nama barang..."
+                        oninput="renderTableInvKwt()">
+                </div>
+                <div class="col-md-4">
+                    <select id="filter-invkwt-status" class="form-select form-select-sm" onchange="renderTableInvKwt()">
+                        <option value="Semua">Semua Status Pelunasan</option>
+                        <option value="Lunas">Sudah Lunas (Ada Tgl Pelunasan)</option>
+                        <option value="Belum">Belum Pelunasan</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover bg-white align-middle"
+                    style="font-size: 0.88rem; min-width: 900px;">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>No. Invoice / Kwt</th>
+                            <th>Pembeli &amp; Instansi</th>
+                            <th>Tgl Invoice / Pelunasan</th>
+                            <th>Jenis &amp; Rincian Barang</th>
+                            <th>Harga Total</th>
+                            <th style="width:170px;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-invkwt-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 6: ADMIN KATALOG PRODUK
+         ======================================================= -->
+    <section id="view-admin-products" class="spa-view container-utama">
+        <div class="admin-panel">
+            <div class="d-flex justify-content-between mb-3 flex-wrap gap-2">
+                <h3 class="fw-bold"><i class="fa-solid fa-box text-success me-2"></i>Manajemen Produk</h3>
+                <button type="button" class="btn btn-success fw-bold" onclick="openModalProduct()">
+                    <i class="fa-solid fa-plus"></i> Tambah Produk
+                </button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover bg-white align-middle" style="min-width:650px;">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Foto</th>
+                            <th>Nama</th>
+                            <th>Kategori</th>
+                            <th>Harga Mulai</th>
+                            <th>Varian</th>
+                            <th style="width:105px;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-produk-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 7: ADMIN MASTER OPSI HARGA
+         ======================================================= -->
+    <section id="view-admin-opsi" class="spa-view container-utama">
+        <div class="admin-panel">
+            <div class="d-flex justify-content-between mb-3 flex-wrap gap-2">
+                <h3 class="fw-bold"><i class="fa-solid fa-tags text-primary me-2"></i>Master Opsi Harga</h3>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card p-3 shadow-sm border-0 bg-light">
+                        <h5 class="fw-bold mb-3" id="form-opsi-title">Tambah Opsi Baru</h5>
+                        <form id="formOpsiHarga" onsubmit="submitOpsiHarga(event)">
+                            <input type="hidden" id="opt-id">
+                            <div class="mb-2">
+                                <label class="small fw-bold text-muted" for="opt-nama">Nama Varian (Cth: 350 Siswa)</label>
+                                <input type="text" id="opt-nama" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="small fw-bold text-muted" for="opt-harga">Harga (Rp)</label>
+                                <input type="number" id="opt-harga" class="form-control" min="1" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 fw-bold" id="btnSaveOpsi">
+                                <i class="fa-solid fa-save"></i> Simpan Opsi
+                            </button>
+                            <button type="button" class="btn btn-secondary w-100 mt-2 d-none" id="btnBatalOpsi"
+                                onclick="resetFormOpsi()">Batal Edit</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover bg-white align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Nama Varian</th>
+                                    <th>Harga (Rp)</th>
+                                    <th style="width:105px;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-opsi-body">
+                                <tr>
+                                    <td colspan="3" class="text-center">Memuat...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 8: ADMIN MODERASI ULASAN
+         ======================================================= -->
+    <section id="view-admin-reviews" class="spa-view container-utama">
+        <div class="admin-panel">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h3 class="mb-0 fw-bold"><i class="fa-solid fa-comments text-warning me-2"></i>Moderasi Ulasan</h3>
+                <input type="search" id="search-review-input" class="form-control form-control-sm"
+                    style="max-width: 300px;" placeholder="Cari produk, pengulas, atau komentar..."
+                    oninput="renderAdminReviewsTable()">
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover bg-white align-middle"
+                    style="font-size: 0.88rem; min-width:750px;">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Produk</th>
+                            <th>Pengulas</th>
+                            <th>Rating</th>
+                            <th>Komentar</th>
+                            <th style="width:70px;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-reviews-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 8B: ADMIN KODE PROMO / VOUCHER DISKON
+         ======================================================= -->
+    <section id="view-admin-vouchers" class="spa-view container-utama">
+        <div class="admin-panel">
+            <h3 class="fw-bold mb-3"><i class="fa-solid fa-ticket text-danger me-2"></i>Manajemen Kode Promo / Voucher</h3>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card p-3 shadow-sm border-0 bg-light">
+                        <h5 class="fw-bold mb-3" id="form-voucher-title">Buat Voucher Baru</h5>
+                        <form id="formVoucher" onsubmit="submitVoucher(event)">
+                            <input type="hidden" id="vch-id">
+                            <div class="mb-2">
+                                <label class="small fw-bold text-muted" for="vch-kode">Kode Voucher (Huruf/Angka) *</label>
+                                <input type="text" id="vch-kode" class="form-control text-uppercase" placeholder="Cth: HARIGURU25" required>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-5">
+                                    <label class="small fw-bold text-muted" for="vch-tipe">Tipe</label>
+                                    <select id="vch-tipe" class="form-select">
+                                        <option value="nominal">Nominal (Rp)</option>
+                                        <option value="persen">Persen (%)</option>
+                                    </select>
+                                </div>
+                                <div class="col-7">
+                                    <label class="small fw-bold text-muted" for="vch-nilai">Nilai Potongan *</label>
+                                    <input type="number" id="vch-nilai" class="form-control" min="1" placeholder="50000 / 15" required>
+                                </div>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-6">
+                                    <label class="small fw-bold text-muted" for="vch-min">Min. Belanja (Rp)</label>
+                                    <input type="number" id="vch-min" class="form-control" min="0" value="0">
+                                </div>
+                                <div class="col-6">
+                                    <label class="small fw-bold text-muted" for="vch-kuota">Kuota (0=Tanpa Batas)</label>
+                                    <input type="number" id="vch-kuota" class="form-control" min="0" value="0">
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="small fw-bold text-muted" for="vch-expired">Batas Tanggal (Opsional)</label>
+                                <input type="date" id="vch-expired" class="form-control">
+                            </div>
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="vch-aktif" checked>
+                                <label class="form-check-label small fw-bold" for="vch-aktif">Status Voucher Aktif</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 fw-bold" id="btnSaveVoucher">
+                                <i class="fa-solid fa-save"></i> Simpan Voucher
+                            </button>
+                            <button type="button" class="btn btn-secondary w-100 mt-2 d-none" id="btnBatalVoucher"
+                                onclick="resetFormVoucher()">Batal Edit</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover bg-white align-middle" style="font-size:0.88rem;">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Kode</th>
+                                    <th>Potongan</th>
+                                    <th>Min. Belanja</th>
+                                    <th>Terpakai / Kuota</th>
+                                    <th>Status</th>
+                                    <th style="width:95px;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-voucher-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 8C: ADMIN MANAJEMEN AKUN & GANTI PASSWORD
+         ======================================================= -->
+    <section id="view-admin-users" class="spa-view container-utama">
+        <div class="admin-panel">
+            <h3 class="fw-bold mb-4"><i class="fa-solid fa-users-gear text-primary me-2"></i>Manajemen Akun Admin &amp; Keamanan</h3>
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="card p-3 shadow-sm border-0 bg-light mb-3">
+                        <h5 class="fw-bold mb-3"><i class="fa-solid fa-key text-warning me-1"></i> Ganti Password Saya</h5>
+                        <form id="formChangePass" onsubmit="submitGantiPassword(event)">
+                            <div class="mb-2">
+                                <label class="small fw-bold text-muted" for="chg-old-pass">Password Lama *</label>
+                                <input type="password" id="chg-old-pass" class="form-control" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="small fw-bold text-muted" for="chg-new-pass">Password Baru (Min. 6 Karakter) *</label>
+                                <input type="password" id="chg-new-pass" class="form-control" minlength="6" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="small fw-bold text-muted" for="chg-conf-pass">Ulangi Password Baru *</label>
+                                <input type="password" id="chg-conf-pass" class="form-control" minlength="6" required>
+                            </div>
+                            <button type="submit" id="btnChangePass" class="btn btn-warning text-dark fw-bold w-100">
+                                <i class="fa-solid fa-key"></i> Perbarui Password
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="card p-3 shadow-sm border-0 bg-light">
+                        <h5 class="fw-bold mb-3" id="form-user-title">Tambah Admin Baru</h5>
+                        <form id="formAdminUser" onsubmit="submitAdminUser(event)">
+                            <input type="hidden" id="usr-id">
+                            <div class="mb-2">
+                                <label class="small fw-bold text-muted" for="usr-nama">Nama Lengkap *</label>
+                                <input type="text" id="usr-nama" class="form-control" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="small fw-bold text-muted" for="usr-email">Email Login *</label>
+                                <input type="email" id="usr-email" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="small fw-bold text-muted" for="usr-pass">Password</label>
+                                <input type="password" id="usr-pass" class="form-control" minlength="6" required>
+                                <small id="usr-pass-hint" class="text-muted" style="font-size:0.72rem;">Minimal 6 karakter (otomatis di-hash dengan Salted SHA-256).</small>
+                            </div>
+                            <button type="submit" id="btnSaveUser" class="btn btn-primary fw-bold w-100">
+                                <i class="fa-solid fa-user-plus"></i> Simpan Akun
+                            </button>
+                            <button type="button" id="btnBatalUser" class="btn btn-secondary w-100 mt-2 d-none"
+                                onclick="resetFormUser()">Batal Edit</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <h5 class="fw-bold mb-3">Daftar Akun Admin Aktif</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover bg-white align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Nama</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th style="width:95px;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-users-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 9: ADMIN PENGATURAN BERANDA, NOTIFIKASI & FAQ
+         ======================================================= -->
+    <section id="view-admin-settings" class="spa-view container-utama">
+        <div class="admin-panel">
+            <h3 class="mb-4 fw-bold"><i class="fa-solid fa-gear text-secondary me-2"></i>Pengaturan Beranda</h3>
+            <form id="formSettings" onsubmit="saveSettings(event)">
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label fw-semibold" for="logo-file">Upload Logo Toko (1:1)</label>
+                        <input type="file" id="logo-file" class="form-control" accept="image/*"
+                            onchange="triggerCrop(event, 'logo')">
+                        <input type="hidden" id="set-logoToko">
+                        <img id="preview-logo" src="" alt="Preview Logo" class="mt-2 rounded-circle"
+                            style="width:80px; height:80px; display:none; object-fit:cover; border:2px solid #ddd;">
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label fw-semibold" for="hero-file">Upload Gambar Hero (20:8)</label>
+                        <input type="file" id="hero-file" class="form-control" accept="image/*"
+                            onchange="triggerCrop(event, 'hero')">
+                        <input type="hidden" id="set-heroImage">
+                        <img id="preview-hero" src="" alt="Preview Hero" class="mt-2 rounded"
+                            style="max-height:80px; display:none; object-fit:cover;">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="set-namaTokoNav">Nama Toko (Header/Navbar)</label>
+                    <input type="text" id="set-namaTokoNav" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="set-heroJudul">Judul Besar Beranda</label>
+                    <input type="text" id="set-heroJudul" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="set-heroDeskripsi">Deskripsi Beranda</label>
+                    <textarea id="set-heroDeskripsi" class="form-control" rows="3" required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="set-promoText">Teks Promo Badge</label>
+                    <input type="text" id="set-promoText" class="form-control">
+                </div>
+                <button type="submit" id="btnSaveSet" class="btn btn-primary fw-bold mt-2">
+                    <i class="fa-solid fa-save"></i> Simpan Pengaturan
+                </button>
+            </form>
+
+            <hr class="my-4">
+
+            <!-- Pengaturan Notifikasi Otomatis Pesanan Masuk (Telegram & Email) -->
+            <h4 class="mb-3 fw-bold"><i class="fa-solid fa-bell text-warning me-2"></i>Notifikasi Otomatis Pesanan Masuk</h4>
+            <p class="text-muted small mb-3">
+                Terima pemberitahuan instan ke <b>Bot Telegram</b> atau <b>Email Admin</b> setiap kali ada pelanggan yang melakukan checkout di website. Token disimpan terenkripsi/tersembunyi di server (tidak tampil ke publik).
+            </p>
+            <form id="formNotifSettings" onsubmit="saveNotifSettings(event)" class="bg-light p-3 rounded-4 border mb-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" id="notif-enable-email">
+                            <label class="form-check-label fw-bold" for="notif-enable-email">Aktifkan Notifikasi Email</label>
+                        </div>
+                        <label class="small text-muted" for="notif-email">Alamat Email Penerima Pesanan</label>
+                        <input type="email" id="notif-email" class="form-control form-control-sm" placeholder="admin@farypinstore.my.id">
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" id="notif-enable-tg">
+                            <label class="form-check-label fw-bold" for="notif-enable-tg">Aktifkan Notifikasi Bot Telegram</label>
+                        </div>
+                        <div class="mb-2">
+                            <label class="small text-muted" for="notif-tg-token">Telegram Bot Token (dari @BotFather)</label>
+                            <input type="password" id="notif-tg-token" class="form-control form-control-sm" autocomplete="off">
+                        </div>
+                        <div>
+                            <label class="small text-muted" for="notif-tg-chatid">Telegram Chat ID / Group ID</label>
+                            <input type="text" id="notif-tg-chatid" class="form-control form-control-sm" placeholder="Cth: 123456789 atau -100123456789">
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <button type="submit" id="btnSaveNotif" class="btn btn-primary btn-sm fw-bold px-3">
+                        <i class="fa-solid fa-bell"></i> Simpan Notifikasi
+                    </button>
+                    <button type="button" id="btnTestNotif" class="btn btn-outline-success btn-sm fw-bold px-3" onclick="tesNotifAdmin()">
+                        <i class="fa-solid fa-paper-plane"></i> Tes Kirim
+                    </button>
+                </div>
+            </form>
+
+            <hr class="my-4">
+
+            <!-- Pengaturan FAQ Beranda -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h4 class="mb-0 fw-bold"><i class="fa-solid fa-circle-question text-info me-2"></i>Kelola Tanya Jawab (FAQ)</h4>
+                <button type="button" class="btn btn-sm btn-outline-primary fw-bold" onclick="tambahBarisFaqAdmin()">
+                    <i class="fa-solid fa-plus"></i> Tambah Pertanyaan
+                </button>
+            </div>
+            <form id="formFaqSettings" onsubmit="simpanFaqAdmin(event)">
+                <div id="admin-faq-list"></div>
+                <button type="submit" id="btnSaveFaq" class="btn btn-primary fw-bold mt-2">
+                    <i class="fa-solid fa-save"></i> Simpan FAQ
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 10: ADMIN PROFIL & KONTAK
+         ======================================================= -->
+    <section id="view-admin-profile" class="spa-view container-utama">
+        <div class="admin-panel">
+            <h3 class="mb-4 fw-bold"><i class="fa-solid fa-user-tie text-primary me-2"></i>Pengaturan Profil &amp; Kontak</h3>
+            <form id="formProfile" onsubmit="saveProfile(event)">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold" for="prof-nama">Nama Penjual / Perusahaan</label>
+                        <input type="text" id="prof-nama" class="form-control">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold" for="prof-role">Tagline / Role</label>
+                        <input type="text" id="prof-role" class="form-control">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold" for="prof-domisili">Domisili / Alamat (Tampil di Footer)</label>
+                        <input type="text" id="prof-domisili" class="form-control" placeholder="Cth: Jakarta, Indonesia">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold" for="prof-spesialisasi">Spesialisasi</label>
+                        <input type="text" id="prof-spesialisasi" class="form-control"
+                            placeholder="Cth: Aplikasi Pendidikan &amp; Cloud">
+                    </div>
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label small fw-bold" for="prof-desc">Deskripsi Profil Perusahaan</label>
+                        <textarea id="prof-desc" class="form-control" rows="3"></textarea>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold text-primary" for="prof-waName1">Nama Pemasar 1</label>
+                        <input type="text" id="prof-waName1" class="form-control" placeholder="Cth: Admin Utama">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold text-primary" for="prof-wa">Nomor WA 1 (628...)</label>
+                        <input type="tel" inputmode="tel" id="prof-wa" class="form-control">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold text-success" for="prof-waName2">Nama Pemasar 2</label>
+                        <input type="text" id="prof-waName2" class="form-control" placeholder="Cth: CS Teknis">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold text-success" for="prof-wa2">Nomor WA 2 (628...)</label>
+                        <input type="tel" inputmode="tel" id="prof-wa2" class="form-control">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold text-warning" for="prof-waName3">Nama Pemasar 3</label>
+                        <input type="text" id="prof-waName3" class="form-control" placeholder="Cth: CS Sales">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold text-warning" for="prof-wa3">Nomor WA 3 (628...)</label>
+                        <input type="tel" inputmode="tel" id="prof-wa3" class="form-control">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold" for="prof-email">Email</label>
+                        <input type="email" id="prof-email" class="form-control">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold" for="prof-ig">Username Instagram (tanpa @)</label>
+                        <input type="text" id="prof-ig" class="form-control">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold" for="prof-fb">Username Facebook</label>
+                        <input type="text" id="prof-fb" class="form-control">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold" for="prof-yt">Link / Channel YouTube</label>
+                        <input type="text" id="prof-yt" class="form-control">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold" for="prof-tt">Username TikTok (tanpa @)</label>
+                        <input type="text" id="prof-tt" class="form-control">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold" for="prof-file">Upload Foto Profil (1:1)</label>
+                        <input type="file" id="prof-file" class="form-control" accept="image/*"
+                            onchange="triggerCrop(event, 'prof')">
+                        <input type="hidden" id="prof-foto">
+                        <img id="preview-prof" src="" alt="Preview Foto Profil" class="mt-2 rounded-circle"
+                            style="width:80px; height:80px; display:none; object-fit:cover; border:2px solid #ddd;">
+                    </div>
+                </div>
+                <button type="submit" id="btnSaveProf" class="btn btn-primary fw-bold mt-2">
+                    <i class="fa-solid fa-save"></i> Simpan Profil
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- =======================================================
+         OFFCANVAS KERANJANG BELANJA
+         ======================================================= -->
+    <div class="offcanvas offcanvas-end shadow-lg" tabindex="-1" id="cartOffcanvas" aria-labelledby="cartOffcanvasLabel">
+        <div class="offcanvas-header bg-primary text-white">
+            <h5 class="offcanvas-title fs-6" id="cartOffcanvasLabel">
+                <i class="fa-solid fa-cart-shopping"></i> Keranjang Belanja
+            </h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
+                aria-label="Tutup"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column p-3">
+            <div id="cart-items-container" class="flex-grow-1 overflow-auto">
+                <p class="text-muted">Keranjang kosong.</p>
+            </div>
+            <div class="mt-2 border-top pt-2">
+                <div id="cart-voucher-box" class="voucher-box mb-2 d-none">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-white"><i class="fa-solid fa-ticket text-primary"></i></span>
+                        <input type="text" id="cart-voucher-input" class="form-control text-uppercase"
+                            placeholder="Kode Promo / Voucher">
+                        <button type="button" id="btn-apply-voucher" class="btn btn-primary fw-bold"
+                            onclick="terapkanVoucher()">Pakai</button>
+                    </div>
+                    <div id="cart-voucher-status"></div>
+                </div>
+                <h4 id="cart-total" class="fw-bold text-primary d-none text-end mb-2 fs-5">Total: Rp 0</h4>
+                <div id="cart-data-pemesan" class="bg-light p-2 rounded mb-2 d-none" style="border:1px solid #cbd5e1;">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span style="font-size:0.8rem; font-weight:800; color:#475569;">
+                            <i class="fa-solid fa-address-card"></i> Data Pemesan
+                        </span>
+                        <button type="button" onclick="bukaModalPemesan()" class="btn btn-sm btn-outline-primary fw-bold"
+                            style="padding: 1px 10px; font-size:0.75rem;">Isi / Ubah</button>
+                    </div>
+                    <input type="text" id="cart-in-nama" class="form-control cart-input-readonly mb-1"
+                        placeholder="[Nama Lengkap]" readonly onclick="bukaModalPemesan()">
+                    <input type="tel" id="cart-in-wa" class="form-control cart-input-readonly mb-1"
+                        placeholder="[Nomor WA Aktif]" readonly onclick="bukaModalPemesan()">
+                    <input type="text" id="cart-in-instansi" class="form-control cart-input-readonly mb-1"
+                        placeholder="[Instansi Opsional]" readonly onclick="bukaModalPemesan()">
+                    <input type="text" id="cart-in-kota" class="form-control cart-input-readonly"
+                        placeholder="[Kota Domisili]" readonly onclick="bukaModalPemesan()">
+                </div>
+                <button type="button" id="btn-cart-pdf"
+                    class="btn btn-outline-primary btn-sm w-100 fw-bold mb-2 d-none"
+                    onclick="unduhPenawaranKeranjang()">
+                    <i class="fa-solid fa-file-pdf"></i> Unduh Surat Penawaran PDF
+                </button>
+                <button type="button" id="btn-checkout" class="btn btn-success w-100 fw-bold shadow-sm"
+                    onclick="prosesKirimWA(event)">
+                    <i class="fa-brands fa-whatsapp fs-5"></i> Checkout &amp; Kirim
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         MODAL DATA PEMESAN
+         ======================================================= -->
+    <div class="modal fade" id="modalCheckoutForm" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered px-2">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title fw-bold fs-6">
+                        <i class="fa-solid fa-file-signature"></i> Lengkapi Data Pemesan
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <form id="formPemesan" onsubmit="simpanDataPemesan(event)">
+                        <div class="mb-2">
+                            <label class="form-label text-muted small mb-1" for="co-nama">Nama Lengkap <span
+                                    class="text-danger">*</span></label>
+                            <input type="text" id="co-nama" class="form-control" maxlength="120" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label text-muted small mb-1" for="co-wa">Nomor WhatsApp <span
+                                    class="text-danger">*</span></label>
+                            <input type="tel" inputmode="tel" id="co-wa" class="form-control"
+                                placeholder="0812xxxxxxxx" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label text-muted small mb-1" for="co-instansi">Instansi / Sekolah /
+                                Perusahaan</label>
+                            <input type="text" id="co-instansi" class="form-control" maxlength="120">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small mb-1" for="co-kota">Kota Domisili <span
+                                    class="text-danger">*</span></label>
+                            <input type="text" id="co-kota" class="form-control" maxlength="80" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 fw-bold py-2">
+                            <i class="fa-solid fa-save"></i> Simpan Data
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         MODAL PROFIL PERUSAHAAN
+         ======================================================= -->
+    <div class="modal fade" id="modalProfil" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable px-2">
+            <div class="modal-content rounded-4 border-0 shadow-lg p-2">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold fs-6 text-primary"><i class="fa-solid fa-building me-1"></i> Profil
+                        Perusahaan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img id="view-profFoto" src="./logo.png" alt="Logo Profil Perusahaan"
+                        class="rounded-circle mb-2 border border-3 border-primary" width="90" height="90"
+                        style="object-fit:cover;">
+                    <h4 class="fw-bold text-dark fs-5" id="view-profNama">PT Farypin Inovasi Teknologi</h4>
+                    <p class="text-warning fw-bold mb-1" style="font-size:0.9rem;" id="view-profRole">Inovasi Teknologi</p>
+                    <p class="text-start text-muted mt-2" id="view-profDesc"
+                        style="font-size:0.88rem; line-height: 1.55;">-</p>
+                    <table class="table table-sm text-start mt-3 border-top pt-2" style="font-size:0.86rem;">
+                        <tr>
+                            <th style="width: 35%" class="text-muted">Domisili</th>
+                            <td id="view-profDomisili" class="fw-bold">-</td>
+                        </tr>
+                        <tr>
+                            <th class="text-muted">Spesialisasi</th>
+                            <td id="view-profSpesial" class="fw-bold">-</td>
+                        </tr>
+                        <tr>
+                            <th class="text-muted">Status</th>
+                            <td class="fw-bold text-success">Open for Projects</td>
+                        </tr>
+                        <tr>
+                            <th class="text-muted">HP/WA</th>
+                            <td id="view-profWaText" class="fw-bold">-</td>
+                        </tr>
+                        <tr>
+                            <th class="text-muted">Email</th>
+                            <td id="view-profEmailText" class="fw-bold">-</td>
+                        </tr>
+                    </table>
+                    <a href="https://www.farypin-inovasiteknologi.com" target="_blank" rel="noopener noreferrer"
+                        class="btn btn-gradient-primary rounded-pill px-4 fw-bold mt-2">
+                        <i class="fa-solid fa-globe me-1"></i> Kunjungi Website Resmi
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         MODAL SHARE PRODUK
+         ======================================================= -->
+    <div class="modal fade" id="modalShare" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold fs-6">
+                        <i class="fa-solid fa-share-nodes text-primary"></i> Bagikan Produk
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body text-center pt-3 pb-4">
+                    <div class="d-flex flex-wrap justify-content-center gap-3">
+                        <div class="text-center cursor-pointer" onclick="shareKe('wa')">
+                            <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-1 shadow-sm"
+                                style="width:50px; height:50px; font-size:1.5rem;">
+                                <i class="fa-brands fa-whatsapp"></i>
+                            </div>
+                            <small class="fw-bold text-muted">WhatsApp</small>
+                        </div>
+                        <div class="text-center cursor-pointer" onclick="shareKe('fb')">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-1 shadow-sm"
+                                style="width:50px; height:50px; font-size:1.5rem;">
+                                <i class="fa-brands fa-facebook-f"></i>
+                            </div>
+                            <small class="fw-bold text-muted">Facebook</small>
+                        </div>
+                        <div class="text-center cursor-pointer" onclick="shareKe('tg')">
+                            <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-1 shadow-sm"
+                                style="width:50px; height:50px; font-size:1.5rem;">
+                                <i class="fa-brands fa-telegram"></i>
+                            </div>
+                            <small class="fw-bold text-muted">Telegram</small>
+                        </div>
+                        <div class="text-center cursor-pointer" onclick="shareKe('x')">
+                            <div class="bg-dark text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-1 shadow-sm"
+                                style="width:50px; height:50px; font-size:1.5rem;">
+                                <i class="fa-brands fa-x-twitter"></i>
+                            </div>
+                            <small class="fw-bold text-muted">X (Twitter)</small>
+                        </div>
+                        <div class="text-center cursor-pointer" onclick="shareKe('copy')">
+                            <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-1 shadow-sm"
+                                style="width:50px; height:50px; font-size:1.5rem;">
+                                <i class="fa-solid fa-link"></i>
+                            </div>
+                            <small class="fw-bold text-muted">Salin Link</small>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-muted" style="font-size: 0.75rem; line-height: 1.4;">
+                        *Untuk Instagram, TikTok, dan Threads, gunakan fitur <b>Salin Link</b> lalu tempel di aplikasi
+                        Anda.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         MODAL LIGHTBOX SCREENSHOT
+         ======================================================= -->
+    <div class="modal fade" id="modalLightbox" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg px-2">
+            <div class="modal-content bg-dark border-0 rounded-4 overflow-hidden">
+                <div class="modal-header border-0 py-2 px-3 text-white">
+                    <span class="small fw-semibold" id="lightbox-counter">1 / 1</span>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-2">
+                    <div class="lightbox-body">
+                        <button type="button" class="lightbox-nav lightbox-prev" onclick="geserLightbox(-1)"
+                            aria-label="Gambar sebelumnya">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <img id="lightbox-img" src="" alt="Pratinjau Screenshot" class="lightbox-img">
+                        <button type="button" class="lightbox-nav lightbox-next" onclick="geserLightbox(1)"
+                            aria-label="Gambar berikutnya">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         MODAL FORM TAMBAH / EDIT PRODUK ADMIN
+         ======================================================= -->
+    <div class="modal fade" id="modalProduct" tabindex="-1" data-bs-backdrop="static" aria-hidden="true">
+        <div class="modal-dialog modal-lg px-2">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fs-6 fw-bold"><i class="fa-solid fa-box text-primary me-1"></i> Data Produk
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <form id="formProduct" onsubmit="submitProduct(event)">
+                        <input type="hidden" id="prod-id">
+                        <input type="hidden" id="prod-fotoUrl">
+                        <div class="row">
+                            <div class="col-md-5 mb-2">
+                                <label class="text-muted small fw-bold" for="prod-nama">Nama Produk *</label>
+                                <input type="text" id="prod-nama" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <label class="text-muted small fw-bold" for="prod-kategori">Kategori</label>
+                                <input type="text" id="prod-kategori" class="form-control form-control-sm"
+                                    placeholder="Pendidikan / Desa / Umum">
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <label class="text-muted small fw-bold" for="prod-detail">Detail Singkat *</label>
+                                <input type="text" id="prod-detail" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label class="text-muted small fw-bold">Spesifikasi Lengkap</label>
+                                <div id="editor-container"
+                                    style="height: 200px; background: #fff; border-bottom-left-radius: 5px; border-bottom-right-radius: 5px;">
+                                </div>
+                            </div>
+                            <div class="col-md-12 mb-3 bg-light p-3 rounded border">
+                                <label class="fw-bold text-primary small mb-2">
+                                    <i class="fa-solid fa-tags"></i> Aktifkan Mode Harga Varian / Siswa
+                                </label>
+                                <p class="text-muted" style="font-size: 0.75rem; margin-top:-5px;">
+                                    Centang rentang siswa yang berlaku untuk aplikasi ini. Jika tidak ada yang dicentang,
+                                    produk akan menggunakan Harga Asli.
+                                </p>
+                                <div id="container-opsi-harga" class="d-flex flex-wrap gap-2">
+                                    <small class="text-muted"><i class="fa-solid fa-spinner fa-spin"></i> Memuat master
+                                        opsi...</small>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-2">
+                                <label class="text-muted small fw-bold" for="prod-hCoret">Harga Coret (Rp)</label>
+                                <input type="number" id="prod-hCoret" class="form-control form-control-sm" min="0">
+                            </div>
+                            <div class="col-6 mb-2">
+                                <label class="text-muted small fw-bold" for="prod-hAsli">Harga Asli (Rp) *</label>
+                                <input type="number" id="prod-hAsli" class="form-control form-control-sm" min="0"
+                                    required>
+                            </div>
+                            <div class="col-6 mb-2">
+                                <label class="text-muted small fw-bold" for="prod-linkDemo">Link Demo (https://...)</label>
+                                <input type="url" id="prod-linkDemo" class="form-control form-control-sm"
+                                    placeholder="https://...">
+                            </div>
+                            <div class="col-6 mb-2">
+                                <label class="text-muted small fw-bold" for="prod-linkVid">Link Video (https://...)</label>
+                                <input type="url" id="prod-linkVid" class="form-control form-control-sm"
+                                    placeholder="https://youtube.com/...">
+                            </div>
+                            <div class="col-md-12 mb-2">
+                                <label class="text-muted small fw-bold" for="prod-file">Upload Gambar Utama (1:1)</label>
+                                <input type="file" id="prod-file" class="form-control form-control-sm" accept="image/*"
+                                    onchange="triggerCrop(event, 'prod')">
+                                <img id="preview-prod" src="" alt="Preview Produk" class="mt-2 rounded"
+                                    style="max-height:80px; display:none; object-fit:cover; border:1px solid #ddd;">
+                            </div>
+                            <div class="col-md-12 mb-2 border-top pt-3 mt-2">
+                                <label class="text-muted small fw-bold" for="prod-ss-files">
+                                    <i class="fa-solid fa-images text-info"></i> Upload Screenshot App (Maks 6 Gambar)
+                                </label>
+                                <p class="text-muted" style="font-size: 0.72rem; margin-bottom:5px;">
+                                    Bisa pilih banyak gambar sekaligus. Gambar otomatis di-crop rapi ke rasio 3:7.
+                                </p>
+                                <input type="file" id="prod-ss-files" class="form-control form-control-sm"
+                                    accept="image/*" multiple onchange="prosesUploadSS(event)">
+                                <div id="preview-ss-container" class="d-flex flex-wrap gap-2 mt-2"></div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer p-2">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" form="formProduct" class="btn btn-primary btn-sm px-3 fw-bold"
+                        id="btnSaveProd">
+                        <i class="fa-solid fa-save"></i> Simpan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         MODAL CROPPER GAMBAR
+         ======================================================= -->
+    <div class="modal fade" id="modalCrop" tabindex="-1" data-bs-backdrop="static" aria-hidden="true">
+        <div class="modal-dialog modal-lg px-2">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fs-6 fw-bold">Sesuaikan &amp; Potong Gambar</h5>
+                </div>
+                <div class="modal-body text-center p-2">
+                    <div><img id="crop-image-container" src="" alt="Area Crop" style="max-width:100%;"></div>
+                    <div id="crop-transparent-wrap" class="mt-2 px-3 py-2 bg-light border rounded-3 text-start d-none">
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="checkbox" id="chk-auto-transparent" checked>
+                            <label class="form-check-label small fw-semibold text-dark" for="chk-auto-transparent">
+                                Bersihkan latar kertas putih otomatis (transparan) &amp; kompres &lt; 50.000 karakter Base64
+                            </label>
+                        </div>
+                        <small class="text-muted d-block mt-1">Tarik sudut/sisi kotak biru secara bebas (crop manual) tepat mengelilingi area tanda tangan atau stempel.</small>
+                    </div>
+                </div>
+                <div class="modal-footer p-2">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="cancelCrop()">Batal</button>
+                    <button type="button" class="btn btn-success btn-sm px-3 fw-bold" onclick="applyCrop()">
+                        <i class="fa-solid fa-crop"></i> Potong
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         MODAL RINCIAN PRODUK PESANAN (DARI MENU PESANAN)
+         ======================================================= -->
+    <div class="modal fade" id="modalOrderItemsDetail" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable px-2">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title fw-bold fs-6">
+                        <i class="fa-solid fa-boxes-stacked text-info me-2"></i>Rincian Produk Pesanan
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-3 p-md-4" id="order-detail-modal-body"></div>
+                <div class="modal-footer justify-content-between flex-wrap gap-2 bg-light py-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" id="btn-order-detail-buat-invkwt" class="btn btn-success btn-sm fw-bold px-3 shadow-sm">
+                        <i class="fa-solid fa-file-invoice-dollar me-1"></i> Buat Inv-Kwt dari Pesanan Ini
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         MODAL FORM TAMBAH / EDIT INVOICE & KWITANSI
+         ======================================================= -->
+    <div class="modal fade" id="modalInvKwtForm" tabindex="-1" data-bs-backdrop="static" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable px-2">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title fw-bold fs-6" id="modalInvKwtFormTitle">
+                        <i class="fa-solid fa-file-invoice-dollar text-primary me-1"></i> Tambah Invoice &amp; Kwitansi Baru
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-3 p-md-4">
+                    <form id="formInvKwt" onsubmit="submitFormInvKwt(event)">
+                        <input type="hidden" id="ik-id">
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold text-muted" for="ik-nama-pembeli">Nama Pembeli <span class="text-danger">*</span></label>
+                                <input type="text" id="ik-nama-pembeli" class="form-control form-control-sm" placeholder="Nama lengkap pembeli" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold text-muted" for="ik-instansi">Perusahaan / Instansi / Lembaga <span class="text-secondary fw-normal">(Opsional)</span></label>
+                                <input type="text" id="ik-instansi" class="form-control form-control-sm" placeholder="Cth: SMAN 1 / Pemdes / PT ...">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold text-muted" for="ik-no-hp">Nomor HP / WhatsApp <span class="text-danger">*</span></label>
+                                <input type="tel" inputmode="tel" id="ik-no-hp" class="form-control form-control-sm" placeholder="0812xxxxxxxx" required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold text-muted" for="ik-email">Email <span class="text-secondary fw-normal">(Opsional)</span></label>
+                                <input type="email" id="ik-email" class="form-control form-control-sm" placeholder="email@instansi.id">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold text-primary" for="ik-tgl-pesan">Tanggal Pemesanan (Tgl Invoice) <span class="text-danger">*</span></label>
+                                <input type="date" id="ik-tgl-pesan" class="form-control form-control-sm border-primary" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold text-success" for="ik-tgl-lunas">Tanggal Pelunasan / Pembayaran <span class="text-secondary fw-normal">(Muncul di Kwitansi)</span></label>
+                                <input type="date" id="ik-tgl-lunas" class="form-control form-control-sm border-success">
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label small fw-bold text-muted" for="ik-alamat">Alamat Lengkap <span class="text-danger">*</span></label>
+                                <textarea id="ik-alamat" class="form-control form-control-sm" rows="2" placeholder="Jalan, Kecamatan, Kota/Kabupaten, Provinsi..." required></textarea>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted" for="ik-no-inv">Nomor Invoice <span class="text-secondary fw-normal">(Kosongkan = Otomatis)</span></label>
+                                <input type="text" id="ik-no-inv" class="form-control form-control-sm" placeholder="Otomatis: INV/FP/YYYY/MM/001">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted" for="ik-no-kwt">Nomor Kwitansi <span class="text-secondary fw-normal">(Kosongkan = Otomatis)</span></label>
+                                <input type="text" id="ik-no-kwt" class="form-control form-control-sm" placeholder="Otomatis: KWT/FP/YYYY/MM/001">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-primary" for="ik-penanda-tangan">
+                                    <i class="fa-solid fa-user-pen me-1"></i> Pilih Penanda Tangan (Pemilik / Developer) <span class="text-danger">*</span>
+                                </label>
+                                <select id="ik-penanda-tangan" class="form-select form-select-sm border-primary fw-semibold">
+                                    <option value="pemilik">MUHAMMAD RIPIN — Pemilik</option>
+                                    <option value="developer">PARIYANTO — Developer</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-primary" for="ik-mode-ttd">
+                                    <i class="fa-solid fa-stamp me-1"></i> Tampilan Tanda Tangan &amp; Stempel
+                                </label>
+                                <select id="ik-mode-ttd" class="form-select form-select-sm border-primary">
+                                    <option value="ttd_stempel">Scan TTD + Stempel (Stempel di Atas TTD)</option>
+                                    <option value="ttd_only">Hanya Scan TTD (Tanpa Stempel)</option>
+                                    <option value="manual">Kosong (Tanda Tangan Basah Manual)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Bagian Rincian Barang -->
+                        <div class="bg-light p-3 rounded-4 border mb-3">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                <h6 class="fw-bold text-dark mb-0">
+                                    <i class="fa-solid fa-boxes-stacked text-primary me-1"></i> Rincian Barang / Layanan
+                                </h6>
+                                <button type="button" class="btn btn-sm btn-outline-primary fw-bold" onclick="tambahBarisBarangInvKwt()">
+                                    <i class="fa-solid fa-plus"></i> Tambah Baris Barang
+                                </button>
+                            </div>
+                            <div id="invkwt-items-container"></div>
+                        </div>
+
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-7">
+                                <label class="form-label small fw-bold text-muted" for="ik-catatan">Catatan Pembayaran / Keterangan <span class="text-secondary fw-normal">(Opsional)</span></label>
+                                <input type="text" id="ik-catatan" class="form-control form-control-sm" placeholder="Cth: Pembayaran via Transfer Bank BRI / Dana BOS Tahap 2">
+                            </div>
+                            <div class="col-md-5 text-md-end">
+                                <div class="p-2 px-3 rounded-3 bg-primary-subtle border">
+                                    <small class="text-secondary fw-semibold d-none mb-1" id="invkwt-discount-summary"></small>
+                                    <small class="text-muted fw-bold d-block">GRAND TOTAL:</small>
+                                    <h4 class="fw-bold text-primary mb-0" id="invkwt-grand-total-display">Rp 0</h4>
+                                    <small class="text-secondary fst-italic" id="invkwt-terbilang-display">Nol Rupiah</small>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" form="formInvKwt" id="btnSaveInvKwt" class="btn btn-primary btn-sm px-4 fw-bold">
+                        <i class="fa-solid fa-save"></i> Simpan Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         MODAL LIHAT DETAIL INVOICE & KWITANSI
+         ======================================================= -->
+    <div class="modal fade" id="modalInvKwtDetail" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable px-2">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title fw-bold fs-6">
+                        <i class="fa-solid fa-circle-info text-info me-1"></i> Detail Transaksi Invoice &amp; Kwitansi
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-3 p-md-4" id="invkwt-detail-body"></div>
+                <div class="modal-footer justify-content-between flex-wrap gap-2 bg-light">
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                        <button type="button" id="btn-send-doc-wa" class="btn btn-outline-success btn-sm fw-bold">
+                            <i class="fa-brands fa-whatsapp me-1"></i> Kirim WA
+                        </button>
+                        <button type="button" id="btn-send-doc-email" class="btn btn-outline-warning text-dark btn-sm fw-bold">
+                            <i class="fa-solid fa-envelope me-1"></i> Kirim Email
+                        </button>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" id="btn-open-doc-invoice" class="btn btn-primary fw-bold px-3 shadow-sm">
+                            <i class="fa-solid fa-file-invoice me-1"></i> Buka Invoice / Faktur
+                        </button>
+                        <button type="button" id="btn-open-doc-kwitansi" class="btn btn-success fw-bold px-3 shadow-sm">
+                            <i class="fa-solid fa-receipt me-1"></i> Buka Kwitansi
+                        </button>
+                        <button type="button" id="btn-open-doc-kwitansi-v2" class="btn btn-teal fw-bold px-3 shadow-sm" style="background:#0d9488;color:#fff;border-color:#0d9488;">
+                            <i class="fa-solid fa-file-signature me-1"></i> Buka Kwt v2 (3 TTD)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         MODAL PRATINJAU DOKUMEN IFRAME (UNDUH WORD, PDF, PRINT)
+         ======================================================= -->
+    <div class="modal fade" id="modalDocPreview" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered px-2">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-light py-2">
+                    <h5 class="modal-title fw-bold fs-6" id="modalDocPreviewTitle">
+                        Pratinjau Dokumen
+                    </h5>
+                    <div class="d-flex align-items-center flex-wrap gap-2 ms-auto me-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary fw-bold" onclick="gantiTipePratinjauDokumen('invoice')">
+                            Invoice
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-success fw-bold" onclick="gantiTipePratinjauDokumen('kwitansi')">
+                            Kwitansi
+                        </button>
+                        <button type="button" class="btn btn-sm fw-bold" style="border:1px solid #0d9488;color:#0d9488;" onclick="gantiTipePratinjauDokumen('kwitansi_v2')">
+                            Kwt v2 (3 TTD)
+                        </button>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-2 bg-secondary-subtle">
+                    <iframe id="doc-preview-iframe" class="doc-preview-iframe" title="Pratinjau Dokumen Invoice dan Kwitansi"></iframe>
+                </div>
+                <div class="modal-footer justify-content-between flex-wrap gap-2 py-2">
+                    <small class="text-muted">Gunakan tombol aksi di dalam pratinjau dokumen atau tombol cepat di kanan.</small>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-outline-success btn-sm fw-bold" onclick="kirimPratinjauDokumenKe('wa')">
+                            <i class="fa-brands fa-whatsapp me-1"></i> Kirim WA
+                        </button>
+                        <button type="button" class="btn btn-outline-primary btn-sm fw-bold" onclick="kirimPratinjauDokumenKe('email')">
+                            <i class="fa-solid fa-envelope me-1"></i> Kirim Email
+                        </button>
+                        <button type="button" class="btn btn-primary btn-sm fw-bold" onclick="unduhDokumenInvKwtWord()">
+                            <i class="fa-solid fa-file-word me-1"></i> Unduh Word
+                        </button>
+                        <button type="button" class="btn btn-danger btn-sm fw-bold" onclick="unduhDokumenInvKwtPDF()">
+                            <i class="fa-solid fa-file-pdf me-1"></i> Unduh PDF
+                        </button>
+                        <button type="button" class="btn btn-success btn-sm fw-bold" onclick="cetakIframeDokumen()">
+                            <i class="fa-solid fa-print me-1"></i> Print / Cetak
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         MODAL KIRIM DOKUMEN VIA EMAIL ATAU WHATSAPP
+         ======================================================= -->
+    <div class="modal fade" id="modalSendInvKwt" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable px-2">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-dark text-white py-2 px-3">
+                    <h5 class="modal-title fw-bold fs-6">
+                        <i class="fa-solid fa-paper-plane text-info me-2"></i>Kirim Invoice / Kwitansi ke Pembeli
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-3 p-md-4">
+                    <input type="hidden" id="send-ik-id">
+
+                    <div id="send-ik-buyer-info" class="p-2 px-3 rounded-3 bg-light border small mb-3"></div>
+
+                    <div class="row g-2 align-items-end mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-primary mb-1" for="send-ik-doctype">
+                                <i class="fa-solid fa-file-pdf me-1"></i> Pilih Dokumen yang Dikirim
+                            </label>
+                            <select id="send-ik-doctype" class="form-select form-select-sm border-primary fw-semibold" onchange="refreshSendInvKwtContent()">
+                                <option value="invoice">Invoice / Faktur</option>
+                                <option value="kwitansi">Kwitansi Pembayaran</option>
+                                <option value="kwitansi_v2">Kwitansi v2 (3 Tanda Tangan)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted mb-1">Kanal Pengiriman</label>
+                            <div class="btn-group w-100" role="group" aria-label="Pilih Kanal Kirim">
+                                <button type="button" id="tab-send-wa" class="btn btn-sm btn-success fw-bold" onclick="switchSendInvKwtChannel('wa')">
+                                    <i class="fa-brands fa-whatsapp me-1"></i> WhatsApp (WA)
+                                </button>
+                                <button type="button" id="tab-send-email" class="btn btn-sm btn-outline-primary fw-bold" onclick="switchSendInvKwtChannel('email')">
+                                    <i class="fa-solid fa-envelope me-1"></i> Email + PDF
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL WHATSAPP -->
+                    <div id="send-ik-panel-wa">
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-5">
+                                <label class="form-label small fw-bold text-muted" for="send-ik-wa-phone">No. WhatsApp Pembeli <span class="text-danger">*</span></label>
+                                <input type="tel" inputmode="tel" id="send-ik-wa-phone" class="form-control form-control-sm" placeholder="0812xxxxxxxx / 62812...">
+                            </div>
+                            <div class="col-md-7">
+                                <label class="form-label small fw-bold text-muted" for="send-ik-wa-mode">Lampiran File / Link PDF</label>
+                                <select id="send-ik-wa-mode" class="form-select form-select-sm">
+                                    <option value="link_drive">Sertakan Link Unduh PDF Resmi (Upload Google Drive Otomatis)</option>
+                                    <option value="file_direct">Unduh / Bagikan File PDF Langsung + Buka Chat WA Pembeli</option>
+                                    <option value="text_only">Kirim Ringkasan Teks Saja ke Chat WA</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold text-muted" for="send-ik-wa-text">Pratinjau Pesan WhatsApp</label>
+                            <textarea id="send-ik-wa-text" class="form-control form-control-sm" rows="6"></textarea>
+                        </div>
+                        <div class="alert alert-success py-2 px-3 small mb-3">
+                            <i class="fa-brands fa-whatsapp me-1"></i>
+                            Membuka langsung <b>WhatsApp Anda (WA Web di laptop / WA di HP)</b> ke chat pembeli. Pilih <b>Link Unduh PDF</b> agar link file langsung muncul di pesan, atau pilih <b>File PDF Langsung</b> (HP: menu Bagikan file ke WA; Laptop: PDF terunduh untuk drag-drop ke chat WA yang terbuka).
+                        </div>
+                        <button type="button" id="btnSendInvKwtWA" class="btn btn-success w-100 fw-bold" onclick="submitKirimInvKwtWA()">
+                            <i class="fa-brands fa-whatsapp me-1"></i> Buka WhatsApp &amp; Kirim ke Pembeli
+                        </button>
+                    </div>
+
+                    <!-- PANEL EMAIL -->
+                    <div id="send-ik-panel-email" class="d-none">
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-5">
+                                <label class="form-label small fw-bold text-muted" for="send-ik-email">Alamat Email Pembeli <span class="text-danger">*</span></label>
+                                <input type="email" id="send-ik-email" class="form-control form-control-sm" placeholder="email@pembeli.id">
+                            </div>
+                            <div class="col-md-7">
+                                <label class="form-label small fw-bold text-muted" for="send-ik-subject">Subjek Email <span class="text-danger">*</span></label>
+                                <input type="text" id="send-ik-subject" class="form-control form-control-sm">
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold text-muted" for="send-ik-email-note">Pesan Pengantar Email</label>
+                            <textarea id="send-ik-email-note" class="form-control form-control-sm" rows="4"></textarea>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="send-ik-attach-pdf" checked>
+                            <label class="form-check-label small fw-semibold text-dark" for="send-ik-attach-pdf">
+                                Lampirkan file dokumen PDF resmi (beserta Kop, Logo, 2 tingkat nama aplikasi, Scan TTD &amp; Stempel)
+                            </label>
+                        </div>
+                        <button type="button" id="btnSendInvKwtEmail" class="btn btn-primary w-100 fw-bold" onclick="submitKirimInvKwtEmail()">
+                            <i class="fa-solid fa-paper-plane me-1"></i> Kirim Email ke Pembeli Sekarang
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         MODAL PENGATURAN UPLOAD SCAN TTD & STEMPEL (CROP MANUAL < 50K BASE64)
+         ======================================================= -->
+    <div class="modal fade" id="modalSignatureSettings" tabindex="-1" data-bs-backdrop="static" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable px-2">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title fw-bold fs-6">
+                        <i class="fa-solid fa-signature text-warning me-2"></i>Pengaturan Scan Tanda Tangan &amp; Stempel Resmi
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-3 p-md-4">
+                    <div class="alert alert-info py-2 px-3 small mb-3">
+                        <i class="fa-solid fa-circle-info me-1"></i>
+                        <b>Upload Terpisah + Gabung Otomatis:</b> Upload scan TTD Pemilik, TTD Developer, dan Stempel secara terpisah dengan <b>Crop Manual Bebas</b>. Sistem otomatis membersihkan latar kertas putih menjadi PNG transparan, menjaga ukuran Base64 <b>di bawah 50.000 karakter</b>, dan menempatkan <b>Stempel tepat di atas Tanda Tangan</b> saat memilih penanda tangan.
+                    </div>
+
+                    <form id="formSignatureSettings" onsubmit="submitSignatureSettings(event)">
+                        <div class="row g-3 mb-3">
+                            <!-- Slot 1: TTD Pemilik (MUHAMMAD RIPIN) -->
+                            <div class="col-md-4">
+                                <div class="border rounded-4 p-3 h-100 bg-light">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <span class="badge bg-primary mb-1">Pemilik</span>
+                                            <h6 class="fw-bold mb-0">MUHAMMAD RIPIN</h6>
+                                        </div>
+                                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="hapusGambarTtdStempel('ttdPemilik')" title="Kosongkan TTD Pemilik">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </div>
+                                    <div class="sig-preview-box mb-2">
+                                        <img id="sig-prev-pemilik" src="" alt="Preview TTD Pemilik" class="d-none">
+                                    </div>
+                                    <div id="sig-info-pemilik" class="mb-2 small"></div>
+                                    <label class="form-label small fw-semibold mb-1" for="ttdPemilik-file">Upload &amp; Crop Manual TTD Pemilik</label>
+                                    <input type="file" id="ttdPemilik-file" class="form-control form-control-sm" accept="image/*" onchange="triggerCrop(event, 'ttdPemilik')">
+                                </div>
+                            </div>
+
+                            <!-- Slot 2: TTD Developer (PARIYANTO) -->
+                            <div class="col-md-4">
+                                <div class="border rounded-4 p-3 h-100 bg-light">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <span class="badge bg-indigo bg-info text-dark mb-1">Developer</span>
+                                            <h6 class="fw-bold mb-0">PARIYANTO</h6>
+                                        </div>
+                                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="hapusGambarTtdStempel('ttdDeveloper')" title="Kosongkan TTD Developer">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </div>
+                                    <div class="sig-preview-box mb-2">
+                                        <img id="sig-prev-developer" src="" alt="Preview TTD Developer" class="d-none">
+                                    </div>
+                                    <div id="sig-info-developer" class="mb-2 small"></div>
+                                    <label class="form-label small fw-semibold mb-1" for="ttdDeveloper-file">Upload &amp; Crop Manual TTD Developer</label>
+                                    <input type="file" id="ttdDeveloper-file" class="form-control form-control-sm" accept="image/*" onchange="triggerCrop(event, 'ttdDeveloper')">
+                                </div>
+                            </div>
+
+                            <!-- Slot 3: Stempel Resmi Perusahaan -->
+                            <div class="col-md-4">
+                                <div class="border rounded-4 p-3 h-100 bg-light">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <span class="badge bg-success mb-1">Stempel Resmi</span>
+                                            <h6 class="fw-bold mb-0">FARYPIN INOVASI TEKNOLOGI</h6>
+                                        </div>
+                                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="hapusGambarTtdStempel('stempel')" title="Kosongkan Stempel">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </div>
+                                    <div class="sig-preview-box mb-2">
+                                        <img id="sig-prev-stempel" src="" alt="Preview Stempel" class="d-none">
+                                    </div>
+                                    <div id="sig-info-stempel" class="mb-2 small"></div>
+                                    <label class="form-label small fw-semibold mb-1" for="stempel-file">Upload &amp; Crop Manual Stempel</label>
+                                    <input type="file" id="stempel-file" class="form-control form-control-sm" accept="image/*" onchange="triggerCrop(event, 'stempel')">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pengaturan Ukuran & Geser Posisi Logo, TTD & Stempel -->
+                        <div class="border rounded-4 p-3 mb-3 bg-light">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                <h6 class="fw-bold text-dark mb-0 small">
+                                    <i class="fa-solid fa-up-down-left-right text-primary me-1"></i> Atur Ukuran &amp; Geser Posisi (Logo, TTD &amp; Stempel)
+                                </h6>
+                                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="resetSignatureLayout()">
+                                    <i class="fa-solid fa-rotate-left me-1"></i> Reset Standar
+                                </button>
+                            </div>
+                            <div class="row g-2 small">
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label mb-0 fw-semibold d-flex justify-content-between" for="sig-cfg-sigScale">
+                                        <span>Ukuran TTD</span>
+                                        <span id="sig-val-sigScale" class="text-primary">118%</span>
+                                    </label>
+                                    <input type="range" class="form-range" id="sig-cfg-sigScale" min="70" max="155" step="2" value="118" oninput="onChangeSignatureLayoutControl()">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label mb-0 fw-semibold d-flex justify-content-between" for="sig-cfg-stampScale">
+                                        <span>Ukuran Stempel</span>
+                                        <span id="sig-val-stampScale" class="text-primary">112%</span>
+                                    </label>
+                                    <input type="range" class="form-range" id="sig-cfg-stampScale" min="70" max="150" step="2" value="112" oninput="onChangeSignatureLayoutControl()">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label mb-0 fw-semibold d-flex justify-content-between" for="sig-cfg-overlapPx">
+                                        <span>Senggol Nama</span>
+                                        <span id="sig-val-overlapPx" class="text-success">14px</span>
+                                    </label>
+                                    <input type="range" class="form-range" id="sig-cfg-overlapPx" min="0" max="28" step="1" value="14" oninput="onChangeSignatureLayoutControl()">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label mb-0 fw-semibold d-flex justify-content-between" for="sig-cfg-logoSize">
+                                        <span>Ukuran Logo Kop</span>
+                                        <span id="sig-val-logoSize" class="text-primary">82px</span>
+                                    </label>
+                                    <input type="range" class="form-range" id="sig-cfg-logoSize" min="56" max="115" step="2" value="82" oninput="onChangeSignatureLayoutControl()">
+                                </div>
+
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label mb-0 fw-semibold d-flex justify-content-between" for="sig-cfg-sigOffsetX">
+                                        <span>Geser TTD Kiri/Kanan</span>
+                                        <span id="sig-val-sigOffsetX" class="text-muted">10</span>
+                                    </label>
+                                    <input type="range" class="form-range" id="sig-cfg-sigOffsetX" min="-70" max="70" step="2" value="10" oninput="onChangeSignatureLayoutControl()">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label mb-0 fw-semibold d-flex justify-content-between" for="sig-cfg-sigOffsetY">
+                                        <span>Geser TTD Atas/Bawah</span>
+                                        <span id="sig-val-sigOffsetY" class="text-muted">12</span>
+                                    </label>
+                                    <input type="range" class="form-range" id="sig-cfg-sigOffsetY" min="-30" max="35" step="2" value="12" oninput="onChangeSignatureLayoutControl()">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label mb-0 fw-semibold d-flex justify-content-between" for="sig-cfg-stampOffsetX">
+                                        <span>Geser Stempel Kiri/Kanan</span>
+                                        <span id="sig-val-stampOffsetX" class="text-muted">-12</span>
+                                    </label>
+                                    <input type="range" class="form-range" id="sig-cfg-stampOffsetX" min="-80" max="60" step="2" value="-12" oninput="onChangeSignatureLayoutControl()">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label mb-0 fw-semibold d-flex justify-content-between" for="sig-cfg-stampOffsetY">
+                                        <span>Geser Stempel Atas/Bawah</span>
+                                        <span id="sig-val-stampOffsetY" class="text-muted">4</span>
+                                    </label>
+                                    <input type="range" class="form-range" id="sig-cfg-stampOffsetY" min="-35" max="35" step="2" value="4" oninput="onChangeSignatureLayoutControl()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pratinjau Hasil Tumpukan & Posisi Terhadap Nama + Logo Kop -->
+                        <div class="border rounded-4 p-3 bg-white">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2 pb-2 border-bottom">
+                                <h6 class="fw-bold text-dark mb-0 small">
+                                    <i class="fa-solid fa-layer-group text-primary me-1"></i> Pratinjau Nyata Posisi di Dokumen (Stempel di Atas TTD &amp; Menyenggol Nama)
+                                </h6>
+                                <div class="d-flex align-items-center gap-2 bg-light px-2 py-1 rounded border">
+                                    <img id="sig-preview-kop-logo" src="./logo-farypin.png" alt="Logo Kop" width="82" height="82" style="width:42px;height:42px;object-fit:contain;">
+                                    <span class="small fw-semibold text-muted">Logo Kop (<span id="sig-preview-kop-px">82</span>px)</span>
+                                </div>
+                            </div>
+                            <div class="row g-3 text-center">
+                                <div class="col-md-6">
+                                    <div class="p-3 border rounded-3 bg-white">
+                                        <div class="small text-muted">Tebo, Hari Ini</div>
+                                        <div class="small fw-bold text-dark mb-1">FARYPIN INOVASI TEKNOLOGI</div>
+                                        <div id="sig-comp-wrap-pemilik" style="min-height:112px;display:flex;align-items:flex-end;justify-content:center;position:relative;z-index:2;pointer-events:none;margin-bottom:-14px;">
+                                            <img id="sig-composite-pemilik" src="" alt="Komposit TTD Pemilik + Stempel" class="d-none" style="max-height:118px;max-width:100%;object-fit:contain;">
+                                        </div>
+                                        <div class="fw-bold text-decoration-underline small position-relative" style="z-index:1;">MUHAMMAD RIPIN</div>
+                                        <div class="text-muted position-relative" style="font-size:0.75rem;z-index:1;">Pemilik</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="p-3 border rounded-3 bg-white">
+                                        <div class="small text-muted">Tebo, Hari Ini</div>
+                                        <div class="small fw-bold text-dark mb-1">FARYPIN INOVASI TEKNOLOGI</div>
+                                        <div id="sig-comp-wrap-developer" style="min-height:112px;display:flex;align-items:flex-end;justify-content:center;position:relative;z-index:2;pointer-events:none;margin-bottom:-14px;">
+                                            <img id="sig-composite-developer" src="" alt="Komposit TTD Developer + Stempel" class="d-none" style="max-height:118px;max-width:100%;object-fit:contain;">
+                                        </div>
+                                        <div class="fw-bold text-decoration-underline small position-relative" style="z-index:1;">PARIYANTO</div>
+                                        <div class="text-muted position-relative" style="font-size:0.75rem;z-index:1;">Developer</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    <button type="submit" form="formSignatureSettings" id="btnSaveSigSettings" class="btn btn-primary btn-sm px-4 fw-bold">
+                        <i class="fa-solid fa-save me-1"></i> Simpan TTD &amp; Stempel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Bandingkan Paket Produk -->
+    <div class="modal fade" id="modalCompare" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable px-2">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold fs-6">
+                        <i class="fa-solid fa-scale-balanced me-1"></i> Perbandingan Paket Aplikasi
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <div class="table-responsive" id="compare-table-container"></div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-outline-danger btn-sm"
+                        onclick="clearCompare(); AppState.ui.compareModal.hide();">Reset Pilihan</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Bar Bandingkan Produk -->
+    <div id="compareFloatingBar" class="compare-floating-bar d-none" role="region" aria-label="Bandingkan Produk">
+        <span><i class="fa-solid fa-scale-balanced text-info me-1"></i> <b id="compare-count-text">0 produk dipilih</b></span>
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-sm btn-primary rounded-pill fw-bold px-3"
+                onclick="bukaModalCompare()">Bandingkan</button>
+            <button type="button" class="btn btn-sm btn-outline-light rounded-circle"
+                style="width:28px;height:28px;padding:0;" onclick="clearCompare()" title="Batalkan Bandingkan"
+                aria-label="Batalkan Bandingkan">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Floating Buttons -->
+    <button type="button" id="btnTop" class="floating-btn" onclick="scrollToTop()" title="Ke Atas"
+        aria-label="Kembali ke atas">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+    <a id="btnWA_floating" class="floating-btn" href="#" target="_blank" rel="noopener noreferrer"
+        title="Live Chat WhatsApp" aria-label="Chat WhatsApp Admin">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+
+    <!-- Banner Promo Google Play Store (Hanya Browser Mobile, Tidak Muncul di Aplikasi/PWA) -->
+    <div id="playStorePromo" class="playstore-banner d-none" role="region" aria-label="Unduh di Google Play Store">
+        <div class="d-flex align-items-center justify-content-between w-100">
+            <div class="d-flex align-items-center gap-2">
+                <img src="./assets/img/icon-192.png" alt="Logo Farypin Store"
+                    style="width: 42px; height: 42px; border-radius: 10px; object-fit: cover;">
+                <div>
+                    <h6 class="mb-0 fw-bold text-dark" style="font-size: 0.95rem;">Farypin Store App</h6>
+                    <div class="text-warning" style="font-size: 0.65rem;">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star-half-stroke"></i>
+                        <span class="text-muted ms-1">Gratis di Play Store</span>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-primary fw-bold text-white shadow-sm btn-playstore-install"
+                    onclick="goToPlayStore()">Install</button>
+                <button type="button" class="btn-close ms-1" style="font-size: 0.75rem;"
+                    onclick="tutupPromoPlayStore()" aria-label="Tutup banner"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vendor JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+
+    <!-- Modular App JS -->
+    <script src="./assets/js/config.js"></script>
+    <script src="./assets/js/api.js"></script>
+    <script src="./assets/js/pdf.js"></script>
+    <script src="./assets/js/features.js"></script>
+    <script src="./assets/js/store.js"></script>
+    <script src="./assets/js/cart.js"></script>
+    <script src="./assets/js/admin.js"></script>
+    <script src="./assets/js/invkwt.js"></script>
+    <script src="./assets/js/app.js"></script>
+</body>
+
+</html>
