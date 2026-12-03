@@ -1,4 +1,4 @@
-const CACHE_NAME = 'farypin-store-v2.41';
+const CACHE_NAME = 'farypin-store-v2.43';
 const STATIC_ASSETS = [
     './',
     './index.html',
