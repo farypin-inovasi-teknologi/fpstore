@@ -477,6 +477,7 @@ function updateProductMetaAndSchema(product) {
     setMetaTag('meta[property="og:description"]', "content", desc);
     setMetaTag('meta[property="og:image"]', "content", imgUrl);
     setMetaTag('meta[property="og:url"]', "content", pageUrl);
+    setMetaTag('link[rel="canonical"]', "href", pageUrl);
 
     // Inject Schema.org Product JSON-LD untuk Google Rich Results
     let ldScript = document.getElementById("jsonld-product");
@@ -530,6 +531,7 @@ function resetStoreMetaAndSchema() {
     setMetaTag('meta[property="og:description"]', "content", defaultDesc);
     setMetaTag('meta[property="og:image"]', "content", defaultImg);
     setMetaTag('meta[property="og:url"]', "content", window.location.origin + window.location.pathname);
+    setMetaTag('link[rel="canonical"]', "href", window.location.origin + window.location.pathname);
 
     const ldScript = document.getElementById("jsonld-product");
     if (ldScript) ldScript.remove();
