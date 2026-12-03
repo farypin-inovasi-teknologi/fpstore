@@ -7,6 +7,8 @@
 const OFFICIAL_INVKWT_COMPANY = {
     nama: "FARYPIN INOVASI TEKNOLOGI",
     bidangUsaha: "Pengembangan Aplikasi Digital, Sistem Informasi Sekolah, Desa & Instansi",
+    bidangUsahaLine1: "Pengembangan Aplikasi Digital, Sistem Informasi Sekolah,",
+    bidangUsahaLine2: "Desa & Instansi",
     alamat: "Jl. Padang Lama, Bano Rejo, Kec. Sumay, Kab. Tebo, Jambi",
     hpWa: "085219901909",
     kotaTtd: "Tebo",
@@ -1550,6 +1552,8 @@ function getInvKwtOfficialBranding(logoSrcOverride) {
     return {
         nama: OFFICIAL_INVKWT_COMPANY.nama,
         tagline: OFFICIAL_INVKWT_COMPANY.bidangUsaha,
+        taglineLine1: OFFICIAL_INVKWT_COMPANY.bidangUsahaLine1,
+        taglineLine2: OFFICIAL_INVKWT_COMPANY.bidangUsahaLine2,
         alamat: OFFICIAL_INVKWT_COMPANY.alamat,
         hpWa: OFFICIAL_INVKWT_COMPANY.hpWa,
         kotaTtd: OFFICIAL_INVKWT_COMPANY.kotaTtd,
@@ -1622,14 +1626,14 @@ function buildDocumentInnerHtml(rec, docType, includeToolbar, compositeSigDataUr
         .join("");
 
     const signatureVisualHtml = compositeSigDataUrl
-        ? `<div style="margin:2px auto -${overlapPx}px;height:118px;display:flex;align-items:flex-end;justify-content:center;position:relative;z-index:2;pointer-events:none;">
+        ? `<div style="margin:-10px auto -${overlapPx}px;height:110px;display:flex;align-items:flex-end;justify-content:center;position:relative;z-index:2;pointer-events:none;">
                <img src="${compositeSigDataUrl}" alt="Tanda Tangan & Stempel" width="244" height="122" style="max-height:118px;width:auto;object-fit:contain;">
            </div>`
-        : `<div style="height:76px;line-height:19px;overflow:hidden;">&nbsp;<br>&nbsp;<br>&nbsp;<br>&nbsp;</div>`;
+        : `<div style="height:64px;line-height:16px;overflow:hidden;">&nbsp;<br>&nbsp;<br>&nbsp;<br>&nbsp;</div>`;
 
     const signatureBlockHtml = `
-        <div style="font-size:12px;">${escapeHtml(brand.kotaTtd)}, ${escapeHtml(tanggalTtdTxt)}</div>
-        <div style="font-size:12px;font-weight:bold;margin-top:2px;">${escapeHtml(brand.nama)}</div>
+        <div style="position:relative;z-index:3;font-size:12px;">${escapeHtml(brand.kotaTtd)}, ${escapeHtml(tanggalTtdTxt)}</div>
+        <div style="position:relative;z-index:3;font-size:12px;font-weight:bold;margin-top:2px;">${escapeHtml(brand.nama)}</div>
         ${signatureVisualHtml}
         <div style="position:relative;z-index:1;font-weight:bold;text-decoration:underline;font-size:13px;color:#0f172a;">${escapeHtml(signer.nama)}</div>
         <div style="position:relative;z-index:1;font-size:11.5px;color:#475569;font-weight:bold;">${escapeHtml(signer.jabatan)}</div>`;
@@ -1642,7 +1646,7 @@ function buildDocumentInnerHtml(rec, docType, includeToolbar, compositeSigDataUr
                 </td>
                 <td style="vertical-align:middle;padding-left:6px;">
                     <div class="company-name">${escapeHtml(brand.nama)}</div>
-                    <div class="company-sub">${escapeHtml(brand.tagline)}</div>
+                    <div class="company-sub">${escapeHtml(brand.taglineLine1)}<br>${escapeHtml(brand.taglineLine2)}</div>
                     <div class="company-meta">${escapeHtml(brand.alamat)}</div>
                     <div class="company-meta"><b>Hp/WA : ${escapeHtml(brand.hpWa)}</b> &nbsp;|&nbsp; Web: ${escapeHtml(brand.website)}</div>
                 </td>
@@ -1831,45 +1835,31 @@ function buildDocumentInnerHtml(rec, docType, includeToolbar, compositeSigDataUr
                 </tr>
             </table>
 
-            <table class="sign-table" style="margin-top:16px;">
+            <table class="sign-table" style="margin-top:12px;">
                 <tr>
-                    <td style="width:50%;text-align:center;vertical-align:top;font-size:12px;color:#0f172a;">
+                    <td style="width:50%;text-align:center;vertical-align:bottom;font-size:12px;color:#0f172a;">
                         <div style="font-weight:bold;">Lunas Dibayar</div>
                         <div style="margin-top:2px;color:#334155;">Tgl. ${escapeHtml(tglLunasStripTxt)}</div>
+                        <div style="height:${compositeSigDataUrl ? "94px" : "64px"};line-height:20px;overflow:hidden;">&nbsp;</div>
+                        <div style="font-size:12.5px;color:#0f172a;letter-spacing:0.5px;">............................................</div>
+                        <div style="font-size:11.5px;color:#475569;">&nbsp;</div>
                     </td>
-                    <td style="width:50%;text-align:center;vertical-align:top;font-size:12px;color:#0f172a;">
-                        <div>${escapeHtml(brand.kotaTtd)}, ${escapeHtml(tanggalTtdTxt)}</div>
-                        <div style="font-weight:bold;margin-top:2px;">${escapeHtml(brand.nama)}</div>
-                    </td>
-                </tr>
-                <tr>
-                    <td style="width:50%;height:110px;vertical-align:bottom;text-align:center;line-height:22px;padding-bottom:0;">&nbsp;</td>
-                    <td style="width:50%;height:110px;vertical-align:bottom;text-align:center;line-height:22px;padding-bottom:0;">
+                    <td style="width:50%;text-align:center;vertical-align:bottom;font-size:12px;color:#0f172a;">
+                        <div style="position:relative;z-index:3;">${escapeHtml(brand.kotaTtd)}, ${escapeHtml(tanggalTtdTxt)}</div>
+                        <div style="position:relative;z-index:3;font-weight:bold;margin-top:2px;">${escapeHtml(brand.nama)}</div>
                         ${compositeSigDataUrl
-                            ? `<div style="margin:0 auto -${overlapPx}px;position:relative;z-index:2;pointer-events:none;display:inline-block;">
-                                   <img src="${compositeSigDataUrl}" alt="Tanda Tangan & Stempel" width="236" height="118" style="max-height:116px;width:auto;object-fit:contain;vertical-align:bottom;">
+                            ? `<div style="margin:-14px auto -${overlapPx}px;height:118px;display:flex;align-items:flex-end;justify-content:center;position:relative;z-index:2;pointer-events:none;">
+                                   <img src="${compositeSigDataUrl}" alt="Tanda Tangan &amp; Stempel" width="272" height="136" style="height:134px;max-height:136px;width:auto;object-fit:contain;">
                                </div>`
-                            : `&nbsp;<br>&nbsp;<br>&nbsp;<br>&nbsp;`}
+                            : `<div style="height:64px;line-height:16px;overflow:hidden;">&nbsp;<br>&nbsp;<br>&nbsp;<br>&nbsp;</div>`}
+                        <div style="position:relative;z-index:1;font-weight:bold;text-decoration:underline;font-size:13px;color:#0f172a;">${escapeHtml(signer.nama)}</div>
+                        <div style="position:relative;z-index:1;font-size:11.5px;color:#475569;font-weight:bold;">${escapeHtml(signer.jabatan)}</div>
                     </td>
                 </tr>
                 <tr>
-                    <td style="width:50%;text-align:center;vertical-align:bottom;font-size:12.5px;color:#0f172a;letter-spacing:0.5px;">
-                        ............................................
-                    </td>
-                    <td style="width:50%;text-align:center;vertical-align:bottom;">
-                        <span style="position:relative;z-index:1;font-weight:bold;text-decoration:underline;font-size:13px;color:#0f172a;">${escapeHtml(signer.nama)}</span>
-                    </td>
-                </tr>
-                <tr>
-                    <td style="width:50%;text-align:center;font-size:11.5px;color:#475569;">&nbsp;</td>
-                    <td style="width:50%;text-align:center;font-size:11.5px;color:#475569;font-weight:bold;">
-                        ${escapeHtml(signer.jabatan)}
-                    </td>
-                </tr>
-                <tr>
-                    <td colspan="2" style="padding-top:18px;text-align:center;vertical-align:top;font-size:12px;color:#0f172a;">
+                    <td colspan="2" style="padding-top:14px;text-align:center;vertical-align:top;font-size:12px;color:#0f172a;">
                         <div style="font-weight:bold;">Disetujui .......................................</div>
-                        <div style="height:66px;line-height:22px;overflow:hidden;">&nbsp;<br>&nbsp;<br>&nbsp;</div>
+                        <div style="height:52px;line-height:18px;overflow:hidden;">&nbsp;<br>&nbsp;<br>&nbsp;</div>
                         <div style="font-size:12.5px;letter-spacing:0.5px;">............................................</div>
                     </td>
                 </tr>
@@ -2153,18 +2143,19 @@ async function generateInvKwtPdfObject(rec, docType) {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(13);
     doc.setTextColor(30, 27, 75);
-    doc.text(brand.nama, textLeftX, 16);
+    doc.text(brand.nama, textLeftX, 15.2);
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(8.2);
     doc.setTextColor(67, 56, 202);
-    doc.text(brand.tagline, textLeftX, 20.8);
+    doc.text(brand.taglineLine1, textLeftX, 19.8);
+    doc.text(brand.taglineLine2, textLeftX, 23.6);
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8.2);
     doc.setTextColor(71, 85, 105);
-    doc.text(brand.alamat, textLeftX, 25.2);
-    doc.text(`Hp/WA : ${brand.hpWa}  |  Web: ${brand.website}`, textLeftX, 29.5);
+    doc.text(brand.alamat, textLeftX, 27.8);
+    doc.text(`Hp/WA : ${brand.hpWa}  |  Web: ${brand.website}`, textLeftX, 31.8);
 
     // Info Dokumen Kanan Atas
     doc.setFont("helvetica", "bold");
@@ -2186,7 +2177,7 @@ async function generateInvKwtPdfObject(rec, docType) {
         doc.text(`Status: ${isLunas ? "LUNAS" : "BELUM LUNAS"}`, 196, 30, { align: "right" });
     }
 
-    const headerLineY = Math.max(34, 9.5 + logoMm + 2.2);
+    const headerLineY = Math.max(35.5, 9.5 + logoMm + 2.5);
     doc.setDrawColor(accentRgb[0], accentRgb[1], accentRgb[2]);
     doc.setLineWidth(0.7);
     doc.line(14, headerLineY, 196, headerLineY);
@@ -2401,17 +2392,9 @@ async function generateInvKwtPdfObject(rec, docType) {
     const overlapMm = Number((layout.overlapPx * 0.22).toFixed(1));
 
     if (!isKwitansiV2) {
-        y = Math.min(232, y + 5);
+        y = Math.min(234, y + 4);
         const signCenterX = 158;
-        const nameY = y + 36;
-
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(9.2);
-        doc.setTextColor(30, 41, 59);
-        doc.text(`${brand.kotaTtd}, ${signDate}`, signCenterX, y, { align: "center" });
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(9);
-        doc.text(brand.nama, signCenterX, y + 4.8, { align: "center" });
+        const nameY = y + 30;
 
         if (compositeSig && compositeSig.startsWith("data:image/png")) {
             try {
@@ -2421,6 +2404,14 @@ async function generateInvKwtPdfObject(rec, docType) {
                 // Fallback jika gagal render gambar
             }
         }
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9.2);
+        doc.setTextColor(30, 41, 59);
+        doc.text(`${brand.kotaTtd}, ${signDate}`, signCenterX, y, { align: "center" });
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9);
+        doc.text(brand.nama, signCenterX, y + 4.5, { align: "center" });
 
         doc.setFont("helvetica", "bold");
         doc.setFontSize(10);
@@ -2435,18 +2426,29 @@ async function generateInvKwtPdfObject(rec, docType) {
         doc.setTextColor(71, 85, 105);
         doc.text(signer.jabatan, signCenterX, nameY + 5.2, { align: "center" });
     } else {
-        // KWITANSI VERSI 2: 3 Blok Tanda Tangan (Kiri: Lunas Dibayar, Kanan: Pemilik/Developer, Tengah Bawah: Disetujui)
-        if (y + 76 > 285) {
+        // KWITANSI VERSI 2: 3 Blok Tanda Tangan (Kiri: Lunas Dibayar, Kanan: Pemilik/Developer ukuran penuh, Tengah Bawah: Disetujui)
+        if (y + 72 > 285) {
             doc.addPage();
             y = 20;
         } else {
-            y += 5;
+            y += 4;
         }
 
         const leftX = 54;
         const rightX = 156;
         const centerX = 105;
-        const nameY = y + 35;
+        const nameY = y + 32;
+        const sigWmmV2 = 82;
+        const sigHmmV2 = 41;
+
+        if (compositeSig && compositeSig.startsWith("data:image/png")) {
+            try {
+                const sigY = (nameY - 2.5 + overlapMm) - sigHmmV2;
+                doc.addImage(compositeSig, "PNG", rightX - sigWmmV2 / 2, sigY, sigWmmV2, sigHmmV2);
+            } catch (e) {
+                // Fallback jika gagal render gambar
+            }
+        }
 
         // 1. TTD Kiri Atas: Lunas Dibayar + Tgl DD-MM-YYYY + garis titik-titik sejajar nama
         doc.setFont("helvetica", "bold");
@@ -2456,7 +2458,7 @@ async function generateInvKwtPdfObject(rec, docType) {
         doc.setFont("helvetica", "normal");
         doc.setFontSize(9);
         doc.setTextColor(51, 65, 85);
-        doc.text(`Tgl. ${tglLunasStripTxt}`, leftX, y + 4.8, { align: "center" });
+        doc.text(`Tgl. ${tglLunasStripTxt}`, leftX, y + 4.5, { align: "center" });
 
         // 2. TTD Kanan Atas: Kota + Tanggal, Perusahaan, Scan TTD + Stempel, Nama + Jabatan
         doc.setFont("helvetica", "normal");
@@ -2465,16 +2467,7 @@ async function generateInvKwtPdfObject(rec, docType) {
         doc.text(`${brand.kotaTtd}, ${signDate}`, rightX, y, { align: "center" });
         doc.setFont("helvetica", "bold");
         doc.setFontSize(9);
-        doc.text(brand.nama, rightX, y + 4.8, { align: "center" });
-
-        if (compositeSig && compositeSig.startsWith("data:image/png")) {
-            try {
-                const sigY = (nameY - 3.0 + overlapMm) - sigHmm;
-                doc.addImage(compositeSig, "PNG", rightX - sigWmm / 2, sigY, sigWmm, sigHmm);
-            } catch (e) {
-                // Fallback jika gagal render gambar
-            }
-        }
+        doc.text(brand.nama, rightX, y + 4.5, { align: "center" });
 
         // Garis titik-titik Kiri sejajar persis pada koordinat Y yang sama dengan Nama Kanan
         doc.setFont("helvetica", "normal");
@@ -2495,7 +2488,7 @@ async function generateInvKwtPdfObject(rec, docType) {
         doc.text(signer.jabatan, rightX, nameY + 5.2, { align: "center" });
 
         // 3. TTD Ketiga di Tengah Bawah: Disetujui .................................
-        const y3 = nameY + 14;
+        const y3 = nameY + 12;
         doc.setFont("helvetica", "bold");
         doc.setFontSize(9.2);
         doc.setTextColor(15, 23, 42);
@@ -2503,7 +2496,7 @@ async function generateInvKwtPdfObject(rec, docType) {
 
         doc.setFont("helvetica", "normal");
         doc.setFontSize(9.5);
-        doc.text("............................................", centerX, y3 + 23, { align: "center" });
+        doc.text("............................................", centerX, y3 + 19, { align: "center" });
     }
 
     const safeNo = (isKwitansi ? rec.noKwitansi : rec.noInvoice).replace(/[^a-zA-Z0-9_-]/g, "_");
