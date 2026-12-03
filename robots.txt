@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /Code%20gs/
+
+Sitemap: https://farypinstore.my.id/sitemap.xml
