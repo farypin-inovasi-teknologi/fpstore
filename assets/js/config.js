@@ -20,6 +20,8 @@ const AppState = {
     dbVouchers: [],
     dbUsers: [],
     dbInvKwt: [],
+    invKwtPage: 1,
+    invKwtPageSize: "10",
     currentInvKwtDetailId: "",
     currentDocPreview: { id: "", type: "invoice" },
     signatureAssets: { ttdPemilik: "", ttdDeveloper: "", stempel: "" },
